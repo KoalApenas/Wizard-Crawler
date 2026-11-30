@@ -1,0 +1,993 @@
+:root {
+  --hand-page-size: 2;
+  --room-page-size: 2;
+  --dialog-page-size: 2;
+  --viewport-inset: clamp(7px, 1.5vw, 24px);
+}
+
+@media (min-width: 455px) {
+  :root { --hand-page-size: 3; }
+}
+@media (min-width: 560px) {
+  :root { --room-page-size: 3; --dialog-page-size: 3; }
+}
+@media (min-width: 590px) {
+  :root { --hand-page-size: 4; }
+}
+@media (min-width: 745px) {
+  :root { --hand-page-size: 5; }
+}
+@media (min-width: 900px) {
+  :root { --room-page-size: 5; --dialog-page-size: 4; }
+}
+@media (min-width: 930px) {
+  :root { --hand-page-size: 6; }
+}
+@media (min-width: 1080px) {
+  :root { --hand-page-size: 7; }
+}
+@media (min-width: 1120px) {
+  :root { --room-page-size: 6; }
+}
+@media (min-width: 1240px) {
+  :root { --hand-page-size: 8; }
+}
+@media (min-width: 1480px) {
+  :root { --hand-page-size: 10; }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  block-size: 100dvh;
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+#app {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: clip;
+}
+
+#app > :is(.hero, .shell, .battle) {
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.topbar {
+  position: static;
+  padding: clamp(4px, 1.1dvh, 10px) var(--viewport-inset);
+  gap: 6px 12px;
+}
+
+.topbar .nav {
+  gap: 5px;
+}
+
+.topbar .nav button {
+  padding: 5px clamp(5px, 0.8vw, 10px);
+  white-space: nowrap;
+}
+
+.topbar .stats {
+  gap: 4px 10px;
+}
+
+.shell {
+  width: min(1240px, 100%);
+  padding: clamp(7px, 2dvh, 18px) var(--viewport-inset);
+}
+
+.shell > .kicker,
+.sectionhead .kicker {
+  margin-block-end: 3px;
+}
+
+.shell h2,
+.battle h2 {
+  font-size: clamp(24px, 4.6dvh, 43px);
+  line-height: 1.1;
+}
+
+.shell p {
+  margin: 4px 0 8px;
+}
+
+.sectionhead {
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  gap: 8px;
+}
+
+.hero {
+  padding: clamp(6px, 4dvh, 36px) var(--viewport-inset);
+}
+
+.hero .sigil {
+  inline-size: clamp(32px, 12dvh, 88px);
+  block-size: clamp(32px, 12dvh, 88px);
+  margin: 0 auto clamp(8px, 2.5dvh, 20px);
+}
+
+.hero .sigil svg {
+  inline-size: 54%;
+  block-size: 54%;
+}
+
+.hero h1 {
+  font-size: clamp(32px, min(9dvh, 12vw), 84px);
+}
+
+.hero .sub {
+  margin: clamp(4px, 1.2dvh, 14px) 0 clamp(7px, 2.5dvh, 24px);
+  font-size: clamp(14px, 2.7dvh, 22px);
+}
+
+.hero p,
+.hero .fine {
+  margin: 4px 0 clamp(8px, 2dvh, 18px);
+}
+
+.hero .actions button {
+  min-width: min(175px, 100%);
+  padding: 7px 12px;
+}
+
+.hero .fine {
+  margin-top: clamp(6px, 2dvh, 16px);
+}
+
+.map-screen,
+.school-screen,
+.room-screen {
+  display: grid;
+  align-content: start;
+  gap: clamp(4px, 1dvh, 9px);
+}
+
+.map-screen {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.map-screen .legend {
+  padding: 0;
+  gap: 3px 10px;
+}
+
+.map-screen .mapwrap {
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.map-screen .fine {
+  margin: 0;
+}
+
+.school-screen {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.school-screen .schoolgrid {
+  min-height: 0;
+  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(6px, 1.5vw, 18px);
+}
+
+.school-screen .school {
+  min-height: 0;
+  padding: clamp(6px, 1.6vw, 20px);
+}
+
+.school-screen .school-emblem,
+.room-screen .school-emblem {
+  inline-size: clamp(35px, 11dvh, 100px);
+  block-size: clamp(35px, 11dvh, 100px);
+  flex: none;
+  margin: 1px auto clamp(4px, 1.8dvh, 14px);
+}
+
+.school-screen .school-emblem svg,
+.room-screen .school-emblem svg {
+  inline-size: 52%;
+  block-size: 52%;
+}
+
+.school-screen .school h2 {
+  font-size: clamp(19px, 4dvh, 34px);
+}
+
+.school-screen .school p {
+  margin: 3px 0 6px;
+}
+
+.school-screen .school .kicker {
+  margin: 3px 0 0;
+  letter-spacing: 0.1em;
+}
+
+.school-screen .school br {
+  display: none;
+}
+
+.school-screen .school button {
+  padding: 5px 9px;
+}
+
+.room-screen:not(.room-offers) {
+  align-content: center;
+}
+
+.room-screen:not(.room-offers) .panel {
+  padding: clamp(8px, 3dvh, 24px);
+}
+
+.room-offers {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+
+.room-actions,
+.shop-services {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+.room-actions {
+  justify-content: space-between;
+}
+
+.room-actions button,
+.shop-services button {
+  padding: 6px 9px;
+}
+
+.outcome-screen {
+  display: grid;
+  place-items: center;
+}
+
+.outcome-screen .outcome {
+  margin: 0;
+  padding: clamp(8px, 3dvh, 24px);
+}
+
+.outcome-screen .outcome > svg {
+  inline-size: clamp(28px, 8dvh, 70px);
+  block-size: clamp(28px, 8dvh, 70px);
+}
+
+.outcome-screen .resultStat {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(7px, 2dvh, 20px) 0;
+  gap: 4px;
+}
+
+.outcome-screen .resultStat div {
+  padding: clamp(4px, 1.8dvh, 14px);
+}
+
+.battle {
+  --battle-card-height: clamp(168px, 34dvh, 270px);
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(96px, 1fr) auto auto auto var(--battle-card-height) auto auto;
+  grid-template-areas:
+    'heading'
+    'arena'
+    'controls'
+    'guidance'
+    'preview'
+    'hand'
+    'hand-pager'
+    'log';
+  gap: clamp(2px, 0.65dvh, 6px);
+  padding: clamp(3px, 1.1dvh, 11px) var(--viewport-inset);
+}
+
+.battle > .sectionhead { grid-area: heading; }
+.battle > .arena { grid-area: arena; }
+.battle > .combatline { grid-area: controls; }
+.battle > #hand-instruction { grid-area: guidance; }
+.battle > .preview-target { grid-area: preview; }
+.battle > .hand { grid-area: hand; }
+.battle > .hand-pager { grid-area: hand-pager; }
+.battle > .log { grid-area: log; }
+
+.battle .arena {
+  min-height: 0;
+  padding: clamp(4px, 1.5dvh, 13px) clamp(4px, 1.2vw, 14px);
+  gap: clamp(4px, 1.15vw, 14px);
+  align-items: center;
+  overflow: clip;
+}
+
+.battle .arena .entity {
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-block-size: 100%;
+  justify-content: flex-start;
+  gap: clamp(2px, 0.6dvh, 6px);
+  padding: clamp(3px, 1.05dvh, 9px) clamp(3px, 0.8vw, 9px);
+  line-height: 1.15;
+}
+
+.battle .arena .portrait {
+  inline-size: clamp(32px, 10dvh, 92px);
+  block-size: clamp(32px, 10dvh, 92px);
+  flex: 0 0 auto;
+}
+
+.battle .arena .portrait svg {
+  inline-size: 53%;
+  block-size: 53%;
+}
+
+.battle .arena strong {
+  overflow-wrap: anywhere;
+}
+
+.battle .arena .lifeBar {
+  height: clamp(4px, 0.9dvh, 8px);
+  flex: none;
+}
+
+.battle .arena .intent,
+.battle .arena .statuses {
+  min-height: 0;
+  gap: 2px;
+}
+
+.battle .arena .statuses .status {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 1px 3px;
+  gap: 2px;
+  line-height: 1.05;
+}
+
+.battle .arena .statuses .keyword {
+  overflow-wrap: anywhere;
+}
+
+.battle .combatline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 0;
+  gap: 4px;
+}
+
+.battle .combatline .actions {
+  justify-content: center;
+  gap: 4px;
+}
+
+.battle .combatline button,
+.battle .energyOrb {
+  gap: 4px;
+  padding: 4px 7px;
+  font-size: clamp(10.5px, 1.45dvh, 14px);
+  min-height: 27px;
+}
+
+.battle .combatline button svg,
+.battle .energyOrb svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+
+.battle #hand-instruction {
+  min-height: 0;
+  padding: 3px 7px;
+  font-size: clamp(10.5px, 1.6dvh, 14px);
+  line-height: 1.24;
+}
+
+.battle .preview-target {
+  min-height: 1.15em;
+  margin: 0;
+  line-height: 1.15;
+}
+
+@media (max-width: 700px), (max-height: 520px) and (orientation: landscape) {
+  .battle .combatline > .energyOrb {
+    grid-area: 1 / 1;
+  }
+
+  .battle .combatline > button {
+    grid-area: 1 / 3;
+  }
+
+  .battle .combatline > .actions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-area: 2 / 1 / auto / -1;
+    align-items: stretch;
+  }
+
+  .battle .combatline .actions button {
+    min-width: 0;
+    min-height: 23px;
+    padding: 3px 2px;
+    line-height: 1.1;
+  }
+
+  .battle .combatline .actions svg {
+    display: none;
+  }
+
+  .battle .arena .status[data-status-value] {
+    position: relative;
+    gap: 1px;
+    padding: 1px 2px;
+  }
+
+  .battle .arena .status[data-status-value] .keyword {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .battle .arena .status[data-status-value]::after {
+    content: attr(data-status-value) / '';
+    font-size: 9px;
+  }
+}
+
+.battle .hand {
+  --hand-gap: clamp(6px, 1vw, 13px);
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  padding: clamp(4px, 1.1dvh, 10px) clamp(4px, 1vw, 12px) 7px;
+  gap: var(--hand-gap);
+  overflow: visible;
+  touch-action: pinch-zoom;
+}
+
+.battle .hand .empty {
+  align-self: center;
+  padding: 0;
+}
+
+.battle .hand > .card {
+  flex: 0 0 calc((100% - (var(--hand-page-size) - 1) * var(--hand-gap)) / var(--hand-page-size));
+  min-width: 0;
+  min-height: 0;
+  touch-action: pinch-zoom;
+}
+
+.battle .hand > .card .card-face,
+.hand-card-ghost .card-face {
+  padding: clamp(4px, 0.8vw, 9px);
+}
+
+.battle .hand > .card .cardtitle,
+.hand-card-ghost .cardtitle,
+.paged-grid .cardtitle {
+  min-height: 0;
+  gap: 3px;
+  font-size: clamp(13px, 1.9dvh, 17px);
+}
+
+.battle .hand > .card .cardcost,
+.hand-card-ghost .cardcost,
+.paged-grid .cardcost {
+  inline-size: clamp(18px, 3.2dvh, 27px);
+  block-size: clamp(18px, 3.2dvh, 27px);
+  font-size: clamp(11px, 1.85dvh, 15px);
+}
+
+.battle .hand .card-face .cardart,
+.hand-card-ghost .cardart,
+.paged-grid .cardart {
+  height: clamp(20px, 5dvh, 58px);
+  min-height: 0;
+  flex-shrink: 0;
+  margin: 3px 0 2px;
+}
+
+.battle .hand .card-face .cardart svg,
+.hand-card-ghost .cardart svg,
+.paged-grid .cardart svg {
+  inline-size: clamp(14px, 3.25dvh, 31px);
+  block-size: clamp(14px, 3.25dvh, 31px);
+}
+
+.battle .hand .cardtype,
+.hand-card-ghost .cardtype,
+.paged-grid .cardtype {
+  padding: 2px 0;
+  letter-spacing: 0.035em;
+  font-size: clamp(8.5px, 1.22dvh, 10px);
+}
+
+.battle .hand .carddesc,
+.hand-card-ghost .carddesc,
+.paged-grid .carddesc {
+  padding-top: 3px;
+  font-size: clamp(10.5px, 1.65dvh, 13px);
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+
+.battle .hand .cardfoot,
+.hand-card-ghost .cardfoot,
+.paged-grid .cardfoot {
+  margin-top: 4px;
+  font-size: clamp(8px, 1.28dvh, 10px);
+  line-height: 1.13;
+}
+
+.battle .hand .damage-preview,
+.hand-card-ghost .damage-preview {
+  min-height: 0;
+  margin: 3px 0 0;
+  padding: 2px 3px;
+  font-size: clamp(8.5px, 1.42dvh, 11px);
+  gap: 0;
+  line-height: 1.13;
+}
+
+.battle .hand .preview-head b,
+.hand-card-ghost .preview-head b,
+.battle .hand .preview-detail,
+.hand-card-ghost .preview-detail {
+  font-size: inherit;
+}
+
+.hand-pager,
+.shop-services .cauldron-button {
+  border-color: #786292;
+  background: linear-gradient(145deg, #332447, #1b1d30);
+}
+
+.shop-services .cauldron-button svg {
+  color: #c5a1f4;
+}
+
+.shop-services .cauldron-button:hover:not(:disabled) {
+  border-color: #c5a1f4;
+  box-shadow: 0 0 16px #b47fea30;
+}
+
+.card-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #c5d3e5;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.hand-pager button,
+.card-pager button {
+  min-height: 25px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.battle .log {
+  height: 1.85em;
+  min-width: 0;
+  padding: 2px 5px;
+  overflow: clip;
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+.battle .log p:not(:last-child) {
+  display: none;
+}
+
+.battle .log p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-paged-cards]:not(.battle, .room-offers) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  gap: 7px;
+}
+
+.room-offers .paged-grid {
+  --page-columns: var(--room-page-size);
+}
+
+#modal .paged-grid {
+  --page-columns: var(--dialog-page-size);
+}
+
+.paged-grid {
+  grid-template-columns: repeat(var(--page-columns, 2), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  gap: clamp(4px, 1.2vw, 10px);
+}
+
+.paged-grid .card {
+  min-height: 0;
+  min-width: 0;
+  max-height: 305px;
+  overflow: hidden;
+  padding: clamp(4px, 1vw, 10px);
+}
+
+.room-offers .paged-grid {
+  align-self: center;
+}
+
+.room-offers .paged-grid .card {
+  min-height: min(100%, 178px);
+}
+
+#modal {
+  --dialog-inset: clamp(5px, 2dvh, 18px);
+  --dialog-padding: clamp(8px, 2.4dvh, 23px);
+  position: fixed;
+  width: min(960px, calc(100% - 2 * var(--dialog-inset)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--dialog-inset));
+  margin: auto;
+  padding: var(--dialog-padding);
+  overflow: clip;
+}
+
+#modal-content {
+  min-width: 0;
+  max-height: calc(100dvh - 2 * (var(--dialog-inset) + var(--dialog-padding) + 1px));
+}
+
+#modal.modal-scroll #modal-content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 5px;
+}
+
+#modal .sectionhead {
+  margin-bottom: clamp(4px, 1dvh, 10px);
+}
+
+#modal.modal-scroll .sectionhead {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #151d2e;
+}
+
+#modal-content > h3 {
+  font-size: clamp(17px, 3.5dvh, 25px);
+}
+
+#modal-content p {
+  margin: 5px 0 9px;
+}
+
+#modal .filters {
+  margin: 5px 0 9px;
+  gap: 4px;
+}
+
+#modal .filters :is(input, select) {
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 6px;
+  }
+
+  .topbar .brand {
+    font-size: clamp(11px, 2.8vw, 15px);
+  }
+
+  .topbar .stats {
+    justify-content: end;
+    gap: 2px 4px;
+    font-size: 10.5px;
+  }
+
+  .topbar .stats svg {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+
+  .topbar .nav {
+    grid-column: 1 / -1;
+    gap: 3px;
+  }
+
+  .topbar .nav button {
+    padding: 4px clamp(3px, 1.35vw, 7px);
+    font-size: clamp(9.5px, 2.8vw, 12px);
+    gap: 3px;
+  }
+
+  .topbar .nav svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .battle .arena .portrait {
+    inline-size: clamp(32px, 12vw, 66px);
+    block-size: clamp(32px, 12vw, 66px);
+  }
+
+  .battle .arena .entity strong,
+  .battle .arena .entity small {
+    font-size: 10.5px;
+  }
+
+  .battle .arena .statuses .status {
+    font-size: 8px;
+  }
+
+  .battle .arena .statuses svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .battle .arena .intent svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (max-width: 559px) and (orientation: portrait) {
+  .school-screen .schoolgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .school-screen .school {
+    display: grid;
+    grid-template-columns: clamp(37px, 12vw, 65px) minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  .school-screen .school-emblem {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    margin: 0;
+  }
+
+  .school-screen .school > :not(.school-emblem, br) {
+    grid-column: 2;
+  }
+
+  .school-screen .school p {
+    font-size: clamp(10px, 1.75dvh, 13px);
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .school-screen .school button {
+    width: max-content;
+    max-width: 100%;
+    padding-block: 3px;
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 640px) {
+  .battle {
+    --battle-card-height: clamp(148px, 32dvh, 204px);
+    grid-template-rows: auto minmax(76px, 1fr) auto auto auto var(--battle-card-height) auto 0;
+  }
+
+  .battle .log {
+    display: none;
+  }
+
+  .battle .arena .portrait {
+    inline-size: clamp(30px, 8.5dvh, 55px);
+    block-size: clamp(30px, 8.5dvh, 55px);
+  }
+
+  .battle .hand .card-face .cardart,
+  .hand-card-ghost .cardart {
+    height: 22px;
+  }
+
+  .battle .hand .cardtitle,
+  .hand-card-ghost .cardtitle {
+    font-size: 13px;
+  }
+
+  .battle .arena .entity .intent {
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 580px) {
+  .battle {
+    --battle-card-height: clamp(149px, 30dvh, 174px);
+  }
+
+  .battle h2 {
+    font-size: 21px;
+  }
+
+  .battle .sectionhead .kicker {
+    margin-bottom: 2px;
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .battle .arena {
+    padding-block: 3px;
+  }
+
+  .battle .arena .entity {
+    padding-block: 3px;
+    gap: 2px;
+  }
+
+  .battle .arena .portrait {
+    inline-size: clamp(25px, 6dvh, 43px);
+    block-size: clamp(25px, 6dvh, 43px);
+  }
+
+  .battle .preview-target {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .battle .hand .card-face .cardart,
+  .hand-card-ghost .cardart {
+    height: 18px;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 500px) and (orientation: landscape) {
+  :root {
+    --hand-page-size: 1;
+  }
+
+  .battle {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(66px, 1fr) auto auto auto;
+    grid-template-areas:
+      'heading heading'
+      'arena hand'
+      'controls hand'
+      'guidance hand'
+      'preview hand-pager';
+    column-gap: 10px;
+  }
+
+  .battle .arena .portrait {
+    inline-size: clamp(25px, 8dvh, 40px);
+    block-size: clamp(25px, 8dvh, 40px);
+  }
+}
+
+@media (max-height: 520px) and (min-width: 620px) and (orientation: landscape) {
+  :root { --hand-page-size: 2; }
+}
+@media (max-height: 520px) and (min-width: 900px) and (orientation: landscape) {
+  :root { --hand-page-size: 3; }
+}
+@media (max-height: 520px) and (min-width: 1200px) and (orientation: landscape) {
+  :root { --hand-page-size: 4; }
+}
+
+@media (max-height: 520px) {
+  .school-screen .school-emblem {
+    inline-size: 34px;
+    block-size: 34px;
+  }
+
+  .school-screen .school p {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .battle .arena .statuses svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .paged-grid .cardart {
+    display: none;
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .school-screen .school {
+    padding: 5px;
+  }
+
+  .school-screen .school-emblem {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 5px;
+    inline-size: 24px;
+    block-size: 24px;
+    margin: 0;
+  }
+
+  .school-screen .school h2,
+  .school-screen .school .kicker {
+    padding-inline-end: 23px;
+  }
+
+  .school-screen .school .kicker,
+  .school-screen .school .stats {
+    font-size: 9px;
+  }
+
+  .school-screen .school .stats,
+  .school-screen .school .status {
+    gap: 2px 4px;
+  }
+
+  .school-screen .school button {
+    min-height: 23px;
+    padding: 3px 4px;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  .school-screen .school :is(.stats, button) svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (max-height: 370px) and (orientation: landscape) {
+  .battle .arena .entity {
+    padding-block: 2px;
+    gap: 1px;
+  }
+
+  .battle .arena .entity :is(strong, small, .intent) {
+    font-size: 9px;
+  }
+
+  .battle .combatline .actions button {
+    padding-inline: 1px;
+    font-size: 9.5px;
+  }
+
+  .battle #hand-instruction {
+    padding-block: 2px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+}

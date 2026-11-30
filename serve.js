@@ -6,13 +6,21 @@ const host = '127.0.0.1';
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8'
+  '.js': 'text/javascript; charset=utf-8',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg'
 };
 
 function createAppServer() {
   return createServer(async (request, response) => {
-    const { pathname } = new URL(request.url, 'http://' + host);
-    const asset = /^\/(?:css\/[\w-]+(?:\/[\w-]+)*\.css|js\/[\w-]+(?:\/[\w-]+)*\.js)$/;
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(request.url, 'http://' + host).pathname);
+    } catch {
+      response.writeHead(400).end();
+      return;
+    }
+    const asset = /^\/(?:css\/[\w-]+(?:\/[\w-]+)*\.css|js\/[\w-]+(?:\/[\w-]+)*\.js|audios\/[\p{L}\d_-]+\.(?:wav|mp3))$/u;
     const file = pathname === '/' ? '/index.html' : pathname;
 
     if (file !== '/index.html' && !asset.test(file)) {

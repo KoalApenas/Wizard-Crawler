@@ -6,9 +6,13 @@ const { startGame, desktop, mobile, screenshot, enterFirstBattle, dragCard } = r
 test('Menu, mapa, combate, grimório e checkpoint em Chromium desktop e mobile', async t => {
   const openPage = await startGame(t);
   const page = await openPage(desktop);
-  const play = page.locator('.hand .card[data-action="play"]');
+  const play = page.locator('.hand .card[data-action="play"]:not([hidden])');
   const energy = page.locator('.energyOrb');
   const resume = page.getByRole('button', { name: 'Continuar expedição' });
+  await page.evaluate(() => {
+    profile.motionMode = 'reduced';
+    render();
+  });
 
   await page.getByRole('button', { name: 'Nova expedição' }).click();
   assert(await page.getByRole('button', { name: 'Vença com Tesla' }).isDisabled());
@@ -56,6 +60,8 @@ test('O HTML de distribuição inicia a partida com CSS e JavaScript embutidos',
   const openPage = await startGame(t);
   const page = await openPage(desktop, html);
   await enterFirstBattle(page);
-  assert.equal(await page.locator('.hand .card').count(), 5);
-  assert.equal(await page.locator('.hand').evaluate(el => getComputedStyle(el).display), 'flex');
+  assert.equal(await page.locator('.hand .card:not([hidden])').count(), 5);
+  assert.equal(await page.locator('.hand').evaluate(el => {
+    return getComputedStyle(el).getPropertyValue('--hand-page-size').trim();
+  }), '8');
 });

@@ -81,7 +81,7 @@ const GLOSSARY = {
   flame: {
     name: 'Chama',
     color: '#ff9b68',
-    desc: 'No início do turno do afetado, causa dano igual a n × (n + 1) ÷ 2, ignorando Barreira. Ex.: 3 cargas causam 6 de dano. Perde 1 carga no fim do turno, salvo efeitos que impeçam isso.',
+    desc: 'No início do turno do afetado, causa 2 de dano por carga, ignorando Barreira. Duas cargas causam 4 de dano. Perde 1 carga no fim do turno, salvo efeitos que impeçam isso.',
     aliases: ['Chamas?', 'em chamas'],
   },
   vulnerable: {

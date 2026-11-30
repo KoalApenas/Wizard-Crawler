@@ -8,20 +8,26 @@ let profile = {
   unlocked: 1,
   wins: 0,
   losses: 0,
-  motionMode: 'system',
-  mute: true,
+  motionMode: 'full',
+  mute: false,
+  volume: 0.55,
 };
 let run = null;
 try {
   let d = JSON.parse(localStorage.getItem(STORE));
   if (d) {
-    const { reduced, motionMode, ...savedProfile } = d.profile ?? {};
+    const { reduced, motionMode, volume, mute, ...savedProfile } =
+      d.profile ?? {};
     profile = { ...profile, ...savedProfile };
     profile.motionMode = Object.hasOwn(motionModes, motionMode)
       ? motionMode
       : reduced === true
         ? 'reduced'
-        : 'system';
+        : 'full';
+    if (typeof volume === 'number' && volume >= 0 && volume <= 1) {
+      profile.volume = volume;
+      profile.mute = mute === true;
+    }
     run = d.run;
   }
 } catch (e) {}
@@ -85,7 +91,7 @@ function notify(msg) {
 function head() {
   const inRun = run && screen === 'run';
   let b = run?.room?.battle;
-  topbar.innerHTML = `<div class="topbar"><div class="brand">WIZARD CRAWLER</div>${inRun ? `<div class="stats">${status('heart', `${b?.p.hp ?? run.hp}/${run.max} Vida`, 'life')}${status('coins', `${run.gold} ouro`, 'gold')}${status('map', `${run.path.length}/13`)}<span>${esc(run.mage)}</span></div>` : ''}<nav class="nav" aria-label="Menu">${inRun ? btn('Deck', 'deck', { icon: 'book', value: 'run' }) : ''}${btn('Grimório', 'catalog', { icon: 'book' })}${btn('Regras', 'help')}${btn('Configurações', 'settings', { icon: 'settings' })}${screen !== 'home' ? btn('Menu', 'home') : ''}</nav></div>`;
+  topbar.innerHTML = `<div class="topbar"><div class="brand">WIZARD CRAWLER</div>${inRun ? `<div class="stats">${status('heart', `${b?.p.hp ?? run.hp}/${run.max} Vida`, 'life')}${status('coins', `${run.gold} ouro`, 'gold')}${status('map', `${run.path.length}/${run.map.length}`)}<span>${esc(run.mage)}</span></div>` : ''}<nav class="nav" aria-label="Menu">${inRun ? btn('Deck', 'deck', { icon: 'book', value: 'run' }) : ''}${btn('Grimório', 'catalog', { icon: 'book' })}${btn('Regras', 'help')}${btn('Configurações', 'settings', { icon: 'settings' })}${screen !== 'home' ? btn('Menu', 'home') : ''}</nav></div>`;
 }
 function cardHTML(
   c,
@@ -123,6 +129,10 @@ function cardHTML(
         ? 'sparkles'
         : WIZARDS[d.mago].icon;
   const preview = b && action === 'play' && d.type === 'Ataque';
+  const damageNote =
+    !b && d.mago === 'Netuno' && (d.type === 'Ataque' || c.i === 122)
+      ? ' · +50% de dano'
+      : '';
   const content = `<div class="cardtitle">
       <span>${esc(name)}</span>
       <span class="cardcost">${keywordSpan(co, d.custo === 'X' ? 'xcost' : 'energy')}</span>
@@ -137,12 +147,14 @@ function cardHTML(
         : ''
     }
     <div class="carddesc">${keywordHTML(cardText(c))}</div>
-    <div class="cardfoot">${keywordHTML(footer || d.mago + special)}</div>`;
+    <div class="cardfoot">${keywordHTML((footer || d.mago + special) + damageNote)}</div>`;
   const inHand = action === 'play';
-  const marked = inHand && selected === c.uid;
+  const marked =
+    (inHand && selected === c.uid) ||
+    (action === 'treasure' && run.room.selected?.includes(value));
   return `<${tag} class="card ${rare} ${marked ? 'selected' : ''}"
       style="--cardaccent:${WIZARDS[d.mago].color}"
-      ${inHand && d.target ? `aria-pressed="${marked}"` : ''}
+      ${(inHand && d.target) || action === 'treasure' ? `aria-pressed="${Boolean(marked)}"` : ''}
       ${action ? `data-action="${action}" data-value="${esc(value)}" ${disabled ? 'aria-disabled="true"' : ''}` : ''}>
     ${inHand ? `<div class="card-face">${content}</div>` : content}
   </${tag}>`;
@@ -152,6 +164,7 @@ function render() {
   stopArenaMotion();
   hideKeyword();
   syncMotionPreference();
+  gameAudio.configure({ mute: profile.mute, volume: profile.volume });
   document.documentElement.style.setProperty(
     '--accent',
     run && screen === 'run' ? WIZARDS[run.mage].color : '#19B7D4'
@@ -169,17 +182,18 @@ function render() {
     else if (run.room.battle) renderBattle();
     else renderRoom();
   }
+  updateCardPages();
 }
 function renderHome() {
-  app.innerHTML = `<section class="hero"><div class="sigil">${ic('book')}</div><div class="kicker">Roguelike deckbuilder / Edição 0.2.2</div><h1>WIZARD<br>CRAWLER</h1><div class="sub">O grimório das três escolas</div><p>Domine as artes arcanas. Escolha seu caminho.<br>Enfrente o Arquimago do Eclipse.</p><div class="actions">${run && !run.outcome ? btn('Continuar expedição', 'resume', { cls: 'primary', icon: 'arrow' }) : ''}${btn('Nova expedição', 'select', { cls: run && !run.outcome ? '' : 'primary' })}${btn('Consultar grimório', 'catalog', { icon: 'book' })}</div><div class="fine">${profile.unlocked}/3 escolas disponíveis · ${profile.wins} vitórias · ${profile.losses} derrotas</div></section>`;
+  app.innerHTML = `<section class="hero"><div class="sigil">${ic('book')}</div><div class="kicker">Roguelike deckbuilder / Edição 0.3.0</div><h1>WIZARD<br>CRAWLER</h1><div class="sub">O grimório das três escolas</div><p>Domine as artes arcanas. Escolha seu caminho.<br>Enfrente o Arquimago do Eclipse.</p><div class="actions">${run && !run.outcome ? btn('Continuar expedição', 'resume', { cls: 'primary', icon: 'arrow' }) : ''}${btn('Nova expedição', 'select', { cls: run && !run.outcome ? '' : 'primary' })}${btn('Consultar grimório', 'catalog', { icon: 'book' })}</div><div class="fine">${profile.unlocked}/3 escolas disponíveis · ${profile.wins} vitórias · ${profile.losses} derrotas</div></section>`;
 }
 function renderSelect() {
   let desc = [
     'Ataques elétricos, Força e sacrifício de Vida.',
     'Chama acumulativa, propagação e incêndios devastadores.',
-    'Barreira, Espinhos e controle do ritmo do combate.',
+    'Barreira, Espinhos e cartas com 50% a mais de dano.',
   ];
-  app.innerHTML = `<section class="shell"><div class="kicker">01 / O despertar</div><h2>Escolha sua escola</h2><p>Cada mago tem uma identidade própria e 42 cartas exclusivas.</p><div class="schoolgrid">${mageNames.map((m, j) => `<article class="school ${j >= profile.unlocked ? 'locked' : ''}" style="--school:${WIZARDS[m].color}"><div class="school-emblem">${ic(WIZARDS[m].icon)}</div><h2>${m}</h2><div class="kicker">${WIZARDS[m].title}</div><p>${keywordHTML(desc[j])}</p><div class="stats">${status('heart', CONFIG.magos[m].vida + ' Vida')}${status('book', '10 cartas iniciais')}</div><br>${btn(j < profile.unlocked ? 'Iniciar expedição' : `Vença com ${mageNames[j - 1]}`, 'start', { value: m, disabled: j >= profile.unlocked, icon: j >= profile.unlocked ? 'lock' : 'arrow', cls: j < profile.unlocked ? 'primary' : '' })}</article>`).join('')}</div></section>`;
+  app.innerHTML = `<section class="shell school-screen"><div class="kicker">01 / O despertar</div><h2>Escolha sua escola</h2><p>Cada mago tem uma identidade própria e 42 cartas exclusivas.</p><div class="schoolgrid">${mageNames.map((m, j) => `<article class="school ${j >= profile.unlocked ? 'locked' : ''}" style="--school:${WIZARDS[m].color}"><div class="school-emblem">${ic(WIZARDS[m].icon)}</div><h2>${m}</h2><div class="kicker">${WIZARDS[m].title}</div><p>${keywordHTML(desc[j])}</p><div class="stats">${status('heart', CONFIG.magos[m].vida + ' Vida')}${status('book', `${Object.values(CONFIG.magos[m].deck).reduce((total, count) => total + count, 0)} cartas iniciais`)}</div><br>${btn(j < profile.unlocked ? 'Iniciar expedição' : `Vença com ${mageNames[j - 1]}`, 'start', { value: m, disabled: j >= profile.unlocked, icon: j >= profile.unlocked ? 'lock' : 'arrow', cls: j < profile.unlocked ? 'primary' : '' })}</article>`).join('')}</div></section>`;
 }
 function renderMap() {
   let avail = available(run),
@@ -205,7 +219,7 @@ function renderMap() {
         (run.path.includes(id) || avail.includes(id));
       lines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${active ? '#bca16c' : '#435069'}" stroke-width="${active ? 2.6 : 1.2}" stroke-dasharray="${active ? '0' : '5 5'}"/>`;
     }
-  app.innerHTML = `<section class="shell"><div class="sectionhead"><div><div class="kicker">02 / Cartografia</div><h2>O labirinto arcano</h2><p>Escolha uma sala iluminada. Os demais caminhos ficam bloqueados.</p></div><div class="pill">${ic('map')} Seed ${run.initialSeed}</div></div><div class="legend">${Object.keys(
+  app.innerHTML = `<section class="shell map-screen"><div class="sectionhead"><div><div class="kicker">02 / Cartografia</div><h2>O labirinto arcano</h2><p>Escolha uma sala iluminada. Os demais caminhos ficam bloqueados.</p></div><div class="pill">${ic('map')} Seed ${run.initialSeed}</div></div><div class="legend">${Object.keys(
     roomNames
   )
     .map((k) => `<span>${ic(roomIcons[k])}${roomNames[k]}</span>`)
@@ -222,7 +236,7 @@ function statusHTML(e, b) {
     .filter(([k, v]) => v > 0)
     .map(
       ([k, v]) =>
-        `<span class="status">${ic(statusIcons[k] || 'sparkles')}${keywordSpan(`${GLOSSARY[k].name} ${v}`, k, k === 'flame' ? `Próximo dano: ${(v * (v + 1)) / 2}.` : '')}</span>`
+        `<span class="status" data-status-value="${v}">${ic(statusIcons[k] || 'sparkles')}${keywordSpan(`${GLOSSARY[k].name} ${v}`, k, k === 'flame' ? `Próximo dano: ${flameDamage(v)}.` : '')}</span>`
     )
     .join('');
 }
@@ -241,7 +255,6 @@ function entityContent(b, entity, intent, icon) {
 }
 
 function renderBattle() {
-  const previousScroll = app.querySelector('.hand')?.scrollLeft || 0;
   const focusedCard = document.activeElement?.closest(
     '.hand .card:focus-visible'
   );
@@ -301,10 +314,10 @@ function renderBattle() {
     .map((c) => cardHTML(c, 'play', c.uid, locked || !canPlay(b, c), b))
     .join('');
   const log = b.log
-    .slice(-12)
+    .slice(-1)
     .map((x) => `<p>${keywordHTML(x)}</p>`)
     .join('');
-  app.innerHTML = `<section class="battle">
+  app.innerHTML = `<section class="battle" data-paged-cards="hand">
     <div class="sectionhead">
       <div><div class="kicker">03 / ${roomNames[type]} · Sala ${run.path.length + 1}</div><h2>${title}</h2></div>
       <div class="pill">Turno ${b.turn}</div>
@@ -315,23 +328,22 @@ function renderBattle() {
     </div>
     <div class="combatline">
       <div class="energyOrb">${ic('flask')}${keywordSpan(`${b.energy} / 3 Elixir`, 'energy')}</div>
-      <div class="actions">${pileButtons}</div>${endButton}
+      <div class="actions">${pileButtons}${btn('Registro', 'combatLog', { icon: 'book' })}</div>${endButton}
     </div>
     <div class="muted" id="hand-instruction" aria-live="polite">${instruction}</div>
     <div class="preview-target" aria-live="polite"></div>
-    <div class="hand">${hand || '<div class="empty">Mão vazia.</div>'}</div>
+    <div class="hand" data-page-items aria-label="Cartas na mão">${hand || '<div class="empty">Mão vazia.</div>'}</div>
+    ${cardPager('hand', 'Páginas da mão')}
     <div class="log" aria-label="Registro do combate">${log}</div>
   </section>`;
-  let logEl = app.querySelector('.log');
-  logEl.scrollTop = logEl.scrollHeight;
   const handEl = app.querySelector('.hand');
-  handEl.scrollLeft = previousScroll;
+  updateCardPages();
   if (focusedCard) {
     const replacement = handEl.querySelector(
-      `[data-value="${focusedCard.dataset.value}"]`
+      `[data-value="${focusedCard.dataset.value}"]:not([hidden])`
     );
     const fallback =
-      handEl.querySelector('.card:not([aria-disabled])') ||
+      handEl.querySelector('.card:not([aria-disabled], [hidden])') ||
       app.querySelector('[data-action="end"]');
     (replacement || fallback)?.focus({ preventScroll: true });
   }
@@ -339,36 +351,106 @@ function renderBattle() {
   refreshDamagePreviews();
 }
 function renderRoom() {
-  let room = run.room;
-  let title = {
+  const room = run.room;
+  const title = {
     tesouro: 'O relicário perdido',
     loja: 'O mercante arcano',
     descanso: 'O santuário silencioso',
   }[room.type];
-  app.innerHTML = `<section class="shell"><div class="kicker">${roomNames[room.type]} / Sala ${run.path.length + 1}</div><h2>${title}</h2>${room.type === 'descanso' ? `<div class="panel center" style="margin-top:24px"><div class="school-emblem" style="--school:#bca16c">${ic('flame')}</div><h3>Descanse e restaure suas forças.</h3><p>Vida atual: ${run.hp}/${run.max}. Dormir recupera ${run.max - run.hp} de Vida.</p>${btn('Dormir e continuar', 'rest', { cls: 'primary' })}</div>` : room.type === 'tesouro' ? `<p>Escolha uma das três cartas para adicionar ao deck da expedição.</p><div class="card-grid">${room.offers.map((o, j) => cardHTML({ i: o.i, level: 0 }, 'treasure', j, false, null, 'Adicionar ao deck')).join('')}</div><div class="actions" style="margin-top:20px">${CONFIG.recusar_tesouro ? btn('Recusar tesouro', 'treasure', { value: -1 }) : ''}</div>` : `<p>Seis ofertas; cada uma pode ser comprada uma vez. Ouro disponível: <strong>${run.gold}</strong>.</p><div class="card-grid">${room.offers.map((o, j) => cardHTML({ i: o.i, level: 0 }, 'buy', j, o.sold || run.gold < o.price, null, o.sold ? 'Vendido' : `${o.price} ouro · Comprar`)).join('')}</div><div class="panel" style="margin-top:24px"><h3>Oficina de aprimoramento</h3><p>Melhore uma carta do deck por ${CONFIG.precos.aprimoramento} ouro.</p><div class="actions">${btn('Escolher carta', 'upgradeMenu', { disabled: run.gold < CONFIG.precos.aprimoramento || !run.deck.some((c) => !c.level || c.i === 22) })}${btn('Sair da loja', 'leave', { cls: 'primary', icon: 'arrow' })}</div></div>`}</section>`;
+  const heading = `<div class="sectionhead"><div><div class="kicker">${roomNames[room.type]} / Andar ${run.path.length + 1}</div><h2>${title}</h2></div></div>`;
+  if (room.type === 'descanso') {
+    app.innerHTML = `<section class="shell room-screen">${heading}
+      <div class="panel center"><div class="school-emblem" style="--school:#bca16c">${ic('flame')}</div>
+      <h3>Descanse e restaure suas forças.</h3><p>Dormir recupera ${run.max - run.hp} de Vida.</p>
+      ${btn('Dormir e continuar', 'rest', { cls: 'primary' })}</div></section>`;
+    return;
+  }
+
+  const treasureRoom = room.type === 'tesouro';
+  const picked = room.selected ?? [];
+  const offers = room.offers
+    .map((offer, index) => {
+      const card = { i: offer.i, level: 0 };
+      if (treasureRoom) {
+        const chosen = picked.includes(index);
+        return cardHTML(
+          card,
+          'treasure',
+          index,
+          !chosen && picked.length >= CONFIG.escolhas_tesouro,
+          null,
+          chosen ? 'Selecionada' : 'Selecionar'
+        );
+      }
+      return cardHTML(
+        card,
+        'buy',
+        index,
+        offer.sold || run.gold < offer.price,
+        null,
+        offer.sold ? 'Vendido' : `${offer.price} ouro · Comprar`
+      );
+    })
+    .join('');
+  const summary = treasureRoom
+    ? `Escolha até ${CONFIG.escolhas_tesouro} das ${room.offers.length} cartas. <strong>${picked.length}/${CONFIG.escolhas_tesouro} selecionadas</strong>`
+    : `${room.offers.length} ofertas · <strong>${run.gold} ouro disponível</strong>`;
+  const footer = treasureRoom
+    ? btn(
+        picked.length
+          ? `Levar ${picked.length} ${picked.length === 1 ? 'carta' : 'cartas'}`
+          : 'Recusar tesouro',
+        'treasureFinish',
+        {
+          cls: 'primary',
+          icon: 'arrow',
+          disabled: !picked.length && !CONFIG.recusar_tesouro,
+        }
+      )
+    : `<div class="shop-services">
+      ${btn(`Oficina · ${CONFIG.precos.aprimoramento} ouro`, 'upgradeMenu', { icon: 'wand', disabled: run.gold < CONFIG.precos.aprimoramento || !run.deck.some((c) => !c.level || c.i === 22) })}
+      ${btn(`Caldeirão · ${CONFIG.precos.remocao} ouro`, 'cauldronMenu', { icon: 'flame', cls: 'cauldron-button', disabled: run.gold < CONFIG.precos.remocao || run.deck.length < 2 })}
+      </div>${btn('Sair da loja', 'leave', { cls: 'primary', icon: 'arrow' })}`;
+  app.innerHTML = `<section class="shell room-screen room-offers" data-paged-cards="room">
+    ${heading}<p class="room-summary">${summary}</p>
+    <div class="card-grid paged-grid" data-page-items>${offers}</div>
+    ${cardPager('room', 'Ofertas da sala')}
+    <div class="room-actions">${footer}</div></section>`;
 }
 function renderOutcome() {
   const win = run.outcome === 'win';
-  app.innerHTML = `<section class="shell"><div class="panel outcome">${ic(win ? 'crown' : 'skull')}<div class="kicker">Expedição concluída</div><h2>${win ? 'Vitória arcana' : 'O labirinto venceu'}</h2><p>${win ? `${run.mage} derrotou o Arquimago do Eclipse.${run.mage === 'Tesla' ? ' Hefesto está disponível.' : run.mage === 'Hefesto' ? ' Netuno está disponível.' : ''}` : 'Sua Vida chegou a zero. Uma nova expedição começa com o deck inicial.'}</p><div class="resultStat"><div><strong>${run.path.length + (win ? 1 : 0)}</strong><small>Salas vencidas</small></div><div><strong>${run.deck.length}</strong><small>Cartas no deck</small></div><div><strong>${run.gold}</strong><small>Ouro restante</small></div></div>${btn('Nova expedição', 'select', { cls: 'primary' })} ${btn('Menu principal', 'home')}</div></section>`;
+  app.innerHTML = `<section class="shell outcome-screen"><div class="panel outcome">${ic(win ? 'crown' : 'skull')}<div class="kicker">Expedição concluída</div><h2>${win ? 'Vitória arcana' : 'O labirinto venceu'}</h2><p>${win ? `${run.mage} derrotou o Arquimago do Eclipse.${run.mage === 'Tesla' ? ' Hefesto está disponível.' : run.mage === 'Hefesto' ? ' Netuno está disponível.' : ''}` : 'Sua Vida chegou a zero. Uma nova expedição começa com o deck inicial.'}</p><div class="resultStat"><div><strong>${run.path.length + (win ? 1 : 0)}</strong><small>Salas vencidas</small></div><div><strong>${run.deck.length}</strong><small>Cartas no deck</small></div><div><strong>${run.gold}</strong><small>Ouro restante</small></div></div>${btn('Nova expedição', 'select', { cls: 'primary' })} ${btn('Menu principal', 'home')}</div></section>`;
 }
-function openModal(html) {
+function openModal(html, { scroll = false, pages } = {}) {
   hideKeyword();
-  if (!modal.open) modal.showModal();
+  modal.classList.toggle('modal-scroll', scroll);
+  if (pages) {
+    cardPages[pages] = 0;
+    modalContent.dataset.pagedCards = pages;
+  } else {
+    delete modalContent.dataset.pagedCards;
+  }
   modalContent.innerHTML = html;
+  if (!modal.open) modal.showModal();
+  if (pages) updateCardPages();
 }
 function closeModal() {
   hideKeyword();
   if (chooser) return;
   modal.close();
 }
-function displayCards(title, items) {
+function displayCards(title, items, scroll = false) {
   openModal(
-    `<div class="sectionhead"><h3>${esc(title)} (${items.length})</h3>${btn('Fechar', 'close')}</div><div class="card-grid">${items.map((c) => cardHTML(c)).join('') || '<p>Nenhuma carta nesta pilha.</p>'}</div>`
+    `<div class="sectionhead"><h3>${esc(title)} (${items.length})</h3>${btn('Fechar', 'close')}</div>
+    <div class="card-grid ${scroll ? '' : 'paged-grid'}" ${scroll ? '' : 'data-page-items'}>${items.map((c) => cardHTML(c)).join('') || '<p>Nenhuma carta nesta pilha.</p>'}</div>
+    ${scroll ? '' : cardPager('dialog', 'Cartas da pilha')}`,
+    scroll ? { scroll: true } : { pages: 'dialog' }
   );
 }
 function catalog() {
   openModal(
-    `<div class="sectionhead"><h3>Grimório · 126 modelos</h3>${btn('Fechar', 'close')}</div><p>Consulte qualquer escola, mesmo antes do desbloqueio.</p><div class="filters"><input id="searchCards" placeholder="Buscar carta" aria-label="Buscar carta"><select id="schoolFilter" aria-label="Escola"><option value="">Todas as escolas</option>${mageNames.map((m) => `<option>${m}</option>`).join('')}</select><select id="rarityFilter" aria-label="Raridade"><option value="">Todas as raridades</option>${['inicial', 'comum', 'incomum', 'rara'].map((m) => `<option>${m}</option>`).join('')}</select><label><input id="plusFilter" type="checkbox"> Aprimoradas</label></div><div id="catalogGrid" class="card-grid"></div>`
+    `<div class="sectionhead"><h3>Grimório · 126 modelos</h3>${btn('Fechar', 'close')}</div><p>Consulte qualquer escola, mesmo antes do desbloqueio.</p><div class="filters"><input id="searchCards" placeholder="Buscar carta" aria-label="Buscar carta"><select id="schoolFilter" aria-label="Escola"><option value="">Todas as escolas</option>${mageNames.map((m) => `<option>${m}</option>`).join('')}</select><select id="rarityFilter" aria-label="Raridade"><option value="">Todas as raridades</option>${['inicial', 'comum', 'incomum', 'rara'].map((m) => `<option>${m}</option>`).join('')}</select><label><input id="plusFilter" type="checkbox"> Aprimoradas</label></div><div id="catalogGrid" class="card-grid"></div>`,
+    { scroll: true }
   );
   function update() {
     hideKeyword();
@@ -396,22 +478,57 @@ function choose(list, label) {
   return new Promise((resolve) => {
     chooser = { list, resolve };
     openModal(
-      `<h3>${esc(label)}</h3><p>Selecione uma carta para concluir o efeito.</p><div class="card-grid">${list.map((c, j) => cardHTML(c, 'choice', j)).join('')}</div>`
+      `<h3>${esc(label)}</h3><p>Selecione uma carta para concluir o efeito.</p>
+      <div class="card-grid paged-grid" data-page-items>${list.map((c, j) => cardHTML(c, 'choice', j)).join('')}</div>
+      ${cardPager('dialog', 'Cartas disponíveis')}`,
+      { pages: 'dialog' }
     );
   });
 }
 function help() {
   openModal(
-    `<div class="sectionhead"><h3>Como jogar</h3>${btn('Fechar', 'close')}</div><p>Escolha uma das três entradas. Resolva a sala e siga pelos caminhos ligados ao nó atual. Chegue ao boss final para desbloquear a escola seguinte.</p><p>Você tem 3 Elixir a cada turno. Arraste ataques e cartas com alvo até um inimigo, mesmo quando houver apenas um. Ataques em área e aleatórios podem ser soltos sobre qualquer inimigo vivo. Para jogar as demais cartas, arraste até seu mago. Um deslize lateral no toque percorre a mão.</p><p>Para jogar pelo teclado, use 1–9 ou 0, ou Enter sobre uma carta. Se houver um alvo, escolha com as setas ou Tab e confirme com Enter. Esc cancela. Fora dos botões, Enter encerra o turno.</p><p>O dano dos Ataques na mão é calculado para o inimigo destacado. Passe o mouse, toque ou foque outro inimigo para mudar o alvo da prévia. A perda de Vida considera a Barreira. Golpes aleatórios mostram a faixa possível.</p><p>Palavras coloridas têm explicação ao passar o mouse, tocar ou focar pelo teclado.</p>${Object.entries(
+    `<div class="sectionhead"><h3>Como jogar</h3>${btn('Fechar', 'close')}</div><p>Escolha uma das três entradas. Resolva a sala e siga pelos caminhos ligados ao nó atual. Em expedições novas, derrote o Arquimago no 20º andar para desbloquear a escola seguinte.</p><p>Você tem 3 Elixir a cada turno. Arraste ataques e cartas com alvo até um inimigo, mesmo quando houver apenas um. Ataques em área e aleatórios podem ser soltos sobre qualquer inimigo vivo. Para jogar as demais cartas, arraste até seu mago. Use as setas da mão ou deslize lateralmente no toque para ver mais cartas.</p><p>Para jogar pelo teclado, use 1–9 ou 0, ou Enter sobre uma carta. Se houver um alvo, escolha com as setas ou Tab e confirme com Enter. Esc cancela. Fora dos botões, Enter encerra o turno.</p><p>O dano dos Ataques na mão é calculado para o inimigo destacado. Passe o mouse, toque ou foque outro inimigo para mudar o alvo da prévia. A perda de Vida considera a Barreira. Golpes aleatórios mostram a faixa possível.</p><p>Em tesouros, escolha até duas cartas. Na loja, o Caldeirão remove uma carta do seu deck por 20 ouro.</p><p>Palavras coloridas têm explicação ao passar o mouse, tocar ou focar pelo teclado.</p>${Object.entries(
       GLOSSARY
     )
       .map(
         ([k, g]) =>
           `<p><strong>${keywordSpan(g.name, k)}</strong> — ${esc(g.desc)}</p>`
       )
-      .join('')}`
+      .join('')}`,
+    { scroll: true }
   );
 }
+function shopService(service) {
+  const cauldron = service === 'remove';
+  const price = cauldron ? CONFIG.precos.remocao : CONFIG.precos.aprimoramento;
+  if (
+    run.room?.type !== 'loja' ||
+    run.gold < price ||
+    (cauldron && run.deck.length < 2)
+  )
+    return;
+  const cards = cauldron
+    ? run.deck
+    : run.deck.filter((card) => !card.level || card.i === 22);
+  openModal(
+    `<div class="sectionhead"><h3>${cauldron ? 'O Caldeirão da Bruxa' : 'Oficina de aprimoramento'}</h3>${btn('Fechar', 'close')}</div>
+    <p>${cauldron ? 'Escolha uma carta para retirá-la permanentemente do seu deck.' : 'Escolha uma carta para melhorar.'} Você tem ${run.gold} ouro.</p>
+    <div class="card-grid paged-grid" data-page-items>${cards.map((card) => cardHTML(card, service, card.uid, false, null, `${cauldron ? 'Remover' : 'Aprimorar'} · ${price} ouro`)).join('')}</div>
+    ${cardPager('dialog', 'Cartas do deck')}`,
+    { pages: 'dialog' }
+  );
+}
+
+function combatLog(battle) {
+  const recent = battle.log.slice().reverse();
+  openModal(
+    `<div class="sectionhead"><h3>Registro do combate</h3>${btn('Fechar', 'close')}</div>
+    <div class="combat-log-entries" data-page-items>${recent.map((line) => `<p>${keywordHTML(line)}</p>`).join('') || '<p>Nenhuma ação registrada.</p>'}</div>
+    ${cardPager('log', 'Páginas do registro')}`,
+    { pages: 'log' }
+  );
+}
+
 function settings() {
   const options = Object.entries(motionModes)
     .map(
@@ -423,7 +540,8 @@ function settings() {
     `<div class="sectionhead"><h3>Configurações</h3>${btn('Fechar', 'close')}</div>
     <p><label for="motion-mode">Animações</label> <select id="motion-mode" aria-describedby="motion-status">${options}</select></p>
     <p id="motion-status" class="muted" aria-live="polite"></p>
-    <p><label><input type="checkbox" id="mute" ${profile.mute ? 'checked' : ''}> Silenciar áudio</label> (efeitos sonoros simples)</p>
+    <p><label><input type="checkbox" id="mute" ${profile.mute ? 'checked' : ''}> Silenciar áudio</label></p>
+    <p><label for="volume">Volume</label> <input id="volume" type="range" min="0" max="100" value="${Math.round(profile.volume * 100)}"> <output id="volume-value" for="volume">${Math.round(profile.volume * 100)}%</output></p>
     <p>Progresso local: ${profile.unlocked}/3 escolas; ${profile.wins} vitórias; ${profile.losses} derrotas.</p>${btn('Reiniciar todo o progresso', 'reset')}`
   );
   syncMotionPreference();
@@ -436,24 +554,16 @@ function settings() {
     });
   modalContent.querySelector('#mute').addEventListener('change', (event) => {
     profile.mute = event.target.checked;
+    gameAudio.configure({ mute: profile.mute, volume: profile.volume });
     save();
   });
-}
-function beep() {
-  if (profile.mute) return;
-  try {
-    let ac = new (window.AudioContext || window.webkitAudioContext)(),
-      o = ac.createOscillator(),
-      g = ac.createGain();
-    o.connect(g);
-    g.connect(ac.destination);
-    o.frequency.value = 220;
-    g.gain.setValueAtTime(0.035, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.14);
-    o.start();
-    o.stop(ac.currentTime + 0.15);
-    o.onended = () => ac.close();
-  } catch (e) {}
+  const volume = modalContent.querySelector('#volume');
+  volume.addEventListener('input', () => {
+    profile.volume = Number(volume.value) / 100;
+    modalContent.querySelector('#volume-value').value = `${volume.value}%`;
+    gameAudio.configure({ mute: profile.mute, volume: profile.volume });
+  });
+  volume.addEventListener('change', save);
 }
 function completeBattle() {
   let outcome = settle(run);
@@ -505,11 +615,11 @@ async function useCard(c, e, fromDrop = false) {
   if (CARDS[c.i].target && (!e || !alive(b).includes(e))) return;
   await runCombatAction(b, {
     previousHand: b.hand,
-    prepare: () => (fromDrop ? pause(130) : cardLaunch(c.uid)),
-    resolve: async () => {
-      await play(run, b, c, e, choose);
-      beep();
+    prepare: () => {
+      gameAudio.play('play');
+      return fromDrop ? pause(130) : cardLaunch(c.uid);
     },
+    resolve: () => play(run, b, c, e, choose),
     errorMessage: 'Erro ao resolver carta.',
   });
 }
@@ -523,6 +633,17 @@ async function resolveEndTurn(b) {
   });
 }
 async function dispatch(a, v, keyboard = false) {
+  if (a === 'cardPage') {
+    const [group, step] = v.split(':');
+    if (
+      Object.hasOwn(cardPages, group) &&
+      (!locked || group === 'dialog') &&
+      !handControls.inProgress()
+    ) {
+      stepCardPage(group, Number(step));
+    }
+    return;
+  }
   if (a === 'choice' && chooser) {
     let c = chooser;
     chooser = null;
@@ -548,14 +669,17 @@ async function dispatch(a, v, keyboard = false) {
       if (run && !run.outcome && !confirm('Abandonar a expedição atual?'))
         return;
       run = newRun(v);
+      cardPages.room = cardPages.hand = 0;
       screen = 'run';
       selected = null;
       save();
       break;
     case 'enter':
       if (enter(run, v)) {
+        cardPages.room = cardPages.hand = 0;
         selected = null;
         previewSlot = null;
+        if (run.room.battle?.hand.length) gameAudio.play('draw');
         save();
       }
       break;
@@ -575,6 +699,9 @@ async function dispatch(a, v, keyboard = false) {
         return;
       }
       selected = card.uid;
+      cardPages.hand = Math.floor(
+        action.battle.hand.indexOf(card) / cardPageSize('hand')
+      );
       render();
       app.querySelector('.arena .enemy:not([aria-disabled])')?.focus();
       return;
@@ -607,32 +734,37 @@ async function dispatch(a, v, keyboard = false) {
     case 'treasure':
       if (treasure(run, Number(v))) save();
       break;
+    case 'treasureFinish': {
+      const takingCards = run.room?.selected?.length;
+      if (finishTreasure(run)) {
+        if (takingCards) gameAudio.play('treasure');
+        save();
+      }
+      break;
+    }
     case 'rest':
       if (rest(run)) save();
       break;
     case 'buy':
       if (buy(run, Number(v))) {
+        gameAudio.play('draw');
         save();
         notify('Carta adicionada ao deck.');
       }
       break;
     case 'upgradeMenu':
-      openModal(
-        `<div class="sectionhead"><h3>Aprimorar carta</h3>${btn('Fechar', 'close')}</div><div class="card-grid">${run.deck
-          .filter((c) => !c.level || c.i === 22)
-          .map((c) =>
-            cardHTML(
-              c,
-              'upgrade',
-              c.uid,
-              false,
-              null,
-              `${CONFIG.precos.aprimoramento} ouro`
-            )
-          )
-          .join('')}</div>`
-      );
+      shopService('upgrade');
       return;
+    case 'cauldronMenu':
+      shopService('remove');
+      return;
+    case 'remove':
+      if (removeCard(run, Number(v))) {
+        save();
+        closeModal();
+        notify('Carta retirada do deck pelo Caldeirão.');
+      }
+      break;
     case 'upgrade':
       if (upgrade(run, Number(v))) {
         save();
@@ -648,7 +780,10 @@ async function dispatch(a, v, keyboard = false) {
       catalog();
       return;
     case 'deck':
-      displayCards('Deck da expedição', run.deck);
+      displayCards('Deck da expedição', run.deck, true);
+      return;
+    case 'combatLog':
+      if (b) combatLog(b);
       return;
     case 'pile':
       if (b && ['draw', 'discard', 'exhaust', 'powers'].includes(v))
@@ -679,6 +814,7 @@ async function dispatch(a, v, keyboard = false) {
           losses: 0,
           motionMode: profile.motionMode,
           mute: profile.mute,
+          volume: profile.volume,
         };
         run = null;
         screen = 'home';
@@ -692,9 +828,17 @@ async function dispatch(a, v, keyboard = false) {
   render();
 }
 document.addEventListener('click', (e) => {
-  let b = e.target.closest('[data-action]');
-  if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true')
-    dispatch(b.dataset.action, b.dataset.value, e.detail === 0);
+  const button = e.target.closest('[data-action]');
+  if (
+    !button ||
+    button.disabled ||
+    button.getAttribute('aria-disabled') === 'true'
+  )
+    return;
+  const { action, value } = button.dataset;
+  if (!['play', 'target', 'buy', 'treasureFinish'].includes(action))
+    gameAudio.play('button');
+  dispatch(action, value, e.detail === 0);
 });
 modal.addEventListener('cancel', (e) => {
   if (chooser) e.preventDefault();
@@ -744,6 +888,8 @@ const handControls = installHandControls(app, {
   getMode: (uid) => handAction(uid)?.mode,
   onTarget: setPreviewTarget,
   onDrop: playDroppedCard,
+  onSwipe: (direction) => stepCardPage('hand', direction),
 });
 systemMotion.addEventListener('change', syncMotionPreference);
+window.addEventListener('resize', updateCardPages);
 render();

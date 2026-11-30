@@ -1,29 +1,36 @@
-# Wizard Crawler — 0.2.2
+# Wizard Crawler — 0.3.0
 
-Roguelike deckbuilder em português. Projeto de código aberto para edição local, sem dependências de execução, sem backend e sem chamadas de rede. Baseado no JSON fornecido (`specification.json`); o grimório complementa a especificação.
+Roguelike deckbuilder em português. Projeto estático, sem dependências de execução ou backend. O grimório complementa a especificação em `specification.json`.
 
 ## Jogar
 
-Abra `index.html` no navegador. Para manter o progresso entre sessões, use `npm start` na pasta do projeto e visite `http://127.0.0.1:8000`. O jogo funciona com HTML, CSS e JavaScript nativo. O Node.js é usado nas ferramentas de desenvolvimento.
+Jogue no [GitHub Pages](https://koalapenas.github.io/Wizard-Crawler/) ou abra `index.html` no navegador. Para manter o progresso local entre sessões, use `npm start` na pasta do projeto e visite `http://127.0.0.1:8000`. O jogo funciona com HTML, CSS e JavaScript nativo. O Node.js é usado nas ferramentas de desenvolvimento.
 
-`npm run build` gera `Wizard_Crawler_v022.html` na pasta acima do projeto. O arquivo reúne o jogo inteiro em um único HTML para abrir no navegador.
+`npm run build` gera `Wizard_Crawler_v030.html` na pasta acima do projeto. O arquivo reúne o jogo e os áudios em um único HTML que funciona offline.
 
 ## Testes
 
 - `npm test` roda os testes do motor e compara a prévia de dano com o resultado real da carta.
-- Para testar no Chromium, execute `npm ci`, `npx playwright install chromium` e `npm run test:browser`. A suíte usa um servidor local para verificar os fluxos do jogo, o glossário, os efeitos e a retomada após recarregar.
+- Para testar no Chromium, execute `npm ci`, `npx playwright install chromium` e `npm run test:browser`. A suíte verifica a interface em diferentes tamanhos, o áudio, os efeitos, a loja, os tesouros e a retomada após recarregar.
 
 ## Implementação
 
-- HTML semântico, CSS responsivo, JS ES6+ vanilla, Canvas 2D para cenário geométrico, SVGs funcionais, Web Audio API para sinal simples opcional.
+- HTML semântico, CSS responsivo, JavaScript nativo, Canvas 2D para o cenário e Web Audio API para os efeitos sonoros locais.
 - `js/data.js` reúne os 126 modelos originais. `js/engine.js` resolve regras, mapa, instâncias, combate e economia. `js/main.js` monta as telas e controla navegação, teclado e persistência.
-- `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/hand-controls.js` gerencia o arraste, e `js/motion.js` anima a arena. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
-- Tesla inicialmente disponível; Hefesto e Netuno desbloqueiam por vitória em ordem. Mapa com 12 camadas + boss, cada caminho garante descanso e tesouro; uma rota sem elite. Sala resolvida uma vez; checkpoints locais após ações. Nenhum ouro/cartas adquiridas passa para outra run.
-- Compra, descarte, exaustão, retenção, poderes, cartas copiadas, custo X, aprimoramentos e escolhas de cartas/alvos. Loja de seis ofertas e serviço de aprimoramento; descanso integral; tesouro de três modelos distintos. Bestiário e boss conforme propostas.
+- `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/hand-controls.js` gerencia o arraste, `js/motion.js` anima a arena e `js/audio.js` reproduz os arquivos de `audios/`. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
+- Tesla começa disponível. As vitórias desbloqueiam Hefesto e Netuno em ordem. Cada mapa novo tem 20 andares incluindo o boss, com ao menos um descanso e um tesouro em cada rota e uma rota sem elite. O navegador salva o andamento da expedição.
+
+## Atualização 0.3.0
+
+- Dez efeitos sonoros da pasta `audios/`, som discreto nos botões e controles de silêncio e volume em Configurações. Animações completas por padrão, com metade do balanço da mão em repouso.
+- Expedições novas começam com cinco cartas. Tesla, Hefesto e Netuno têm 100, 90 e 80 de Vida máxima, respectivamente. Dano de cartas e poderes diretos de Netuno recebe 50% de bônus. Chama causa dois de dano por carga e perde uma carga no turno do afetado, salvo efeitos que preservem as cargas.
+- Loja e tesouro geram dez ofertas. O tesouro permite levar até duas cartas. Na loja, o Caldeirão retira uma carta do deck por 20 de ouro e mantém pelo menos uma carta. A recompensa de salas de combate dobra o valor anterior por inimigo normal ou elite derrotado.
+- Depois de loja, descanso ou tesouro, toda saída leva a um combate normal ou elite. A página ocupa a janela. Mão, ofertas e seleções usam páginas. Labirinto, Grimório, Deck e Regras têm rolagem interna.
+- Expedições já salvas preservam o mapa, o deck, a Vida máxima e as ofertas que já estavam abertas. Inicie uma nova expedição para jogar a versão com 20 andares e o novo baralho inicial.
 
 ## Decisões provisórias e limitações
 
-- Sem alterações intencionais de dano, custo ou vida do bestiário. A configuração inclui `chama_ignora_barreira` e `recusar_tesouro`; ambas ligadas, conforme propostas do JSON. Para garantir tesouro/descanso sem gerar mapas inválidos, duas camadas completas são reservadas para essas salas. Isso altera a frequência observada dos pesos, não a estrutura das rotas. A primeira camada só contém combate; elites foram evitadas nas quatro iniciais.
+- Os atributos do bestiário seguem a base anterior. A Chama ignora Barreira e o tesouro pode ser recusado. Duas camadas completas garantem tesouro e descanso em qualquer rota. A primeira camada contém apenas combate e as quatro iniciais ficam sem elites.
 - Força e Espinhos explícitos de combate permanecem; outros stacks decaem. Poderes recorrentes persistem; efeitos imediatos que concedem buff permanente foram classificados como Poder (Núcleo Superaquecido, Aço Incandescente, Manto de Brasas), uma interpretação provisória. Dano de Tridente Reverso usa a Vida efetivamente perdida. Cúpula de Pressão retém até seu limite do total de Barreira residual, não rastreia a origem de cada ponto individualmente. Multiplicadores de Chama aplicam a diferença por meio da função de aplicação, interagindo com gatilhos. Descontrole Automático joga gratuitamente e usa o Elixir atual para X sem débito adicional. Fornalha Viva reage a Poderes subsequentes, não à própria instalação. Bússola e Passo contam Habilidades anteriores à carta atual. Essas interações específicas devem ser revisadas com o criador. Gatilhos são resolvidos em sequência síncrona, não em uma fila de eventos independente; há limite de profundidade para autojogo. Não há verificação exaustiva de todas as combinações.
 - A direção de arte usa cenários geométricos, ícones do Supericons e elementos desenhados no navegador. As imagens conceituais de Higgsfield estão registradas em `ASSETS.md`.
 

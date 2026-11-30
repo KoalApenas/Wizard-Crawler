@@ -1,4 +1,7 @@
-function installHandControls(container, { getMode, onTarget, onDrop }) {
+function installHandControls(
+  container,
+  { getMode, onTarget, onDrop, onSwipe }
+) {
   const cardSelector = '.hand .card[data-action="play"]';
   const tiltProperties = ['--tilt-x', '--tilt-y', '--shine-x', '--shine-y'];
   let tilted = null;
@@ -67,24 +70,11 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
     }
   }
 
-  function autoScroll(drag) {
-    const edge = Math.min(80, window.innerHeight / 5);
-    const distance =
-      drag.y < edge
-        ? drag.y - edge
-        : Math.max(0, drag.y - window.innerHeight + edge);
-    if (distance) {
-      const before = window.scrollY;
-      window.scrollBy(0, Math.max(-14, Math.min(14, Math.round(distance / 5))));
-      if (window.scrollY !== before) showDestination(drag);
-    }
-    drag.frame = requestAnimationFrame(() => autoScroll(drag));
-  }
-
   function liftBlock(drag) {
     resetTilt();
     hideKeyword();
     drag.phase = 'drag';
+    gameAudio.play('grab');
     drag.battle.classList.add('is-dragging');
     drag.card.classList.add('is-drag-source');
     drag.instruction = drag.battle.querySelector('#hand-instruction');
@@ -113,7 +103,6 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
     ghost.append(drag.card.querySelector('.card-face').cloneNode(true));
     document.body.append(ghost);
     drag.ghost = ghost;
-    drag.frame = requestAnimationFrame(() => autoScroll(drag));
   }
 
   function moveBlock(drag, event) {
@@ -172,7 +161,6 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
     if (container.hasPointerCapture(drag.pointerId))
       container.releasePointerCapture(drag.pointerId);
     if (drag.phase !== 'drag') return;
-    cancelAnimationFrame(drag.frame);
     drag.battle.classList.remove('is-dragging');
     drag.eligible.forEach((target) =>
       target.classList.remove('is-drop-eligible', 'is-drop-target')
@@ -186,17 +174,20 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
     if (!card || !event.isPrimary || event.button !== 0 || gesture) return;
     const uid = Number(card.dataset.value);
     const mode = getMode(uid);
-    if (!mode) return;
+    const battle = card.closest('.battle');
+    const canSwipe =
+      event.pointerType === 'touch' &&
+      battle.querySelector('.hand-pager:not([hidden])');
+    if (!mode && !canSwipe) return;
     clearReleaseVisual();
-    const hand = card.closest('.hand');
     const { left, top, width, height } = card.getBoundingClientRect();
     gesture = {
       pointerId: event.pointerId,
       uid,
       mode,
       card,
-      hand,
-      battle: card.closest('.battle'),
+      canSwipe,
+      battle,
       phase: 'pending',
       x: event.clientX,
       y: event.clientY,
@@ -204,7 +195,6 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
       height,
       grabX: event.clientX - left,
       grabY: event.clientY - top,
-      initialScroll: hand.scrollLeft,
     };
   });
 
@@ -217,28 +207,22 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
       const dy = event.clientY - drag.y;
       if (drag.phase === 'pending') {
         if (Math.hypot(dx, dy) < 9) return;
-        if (getMode(drag.uid) !== drag.mode) {
+        const swipe = drag.canSwipe && Math.abs(dx) > 1.3 * Math.abs(dy);
+        if (!swipe && (!drag.mode || getMode(drag.uid) !== drag.mode)) {
           finishGesture();
           return;
         }
         suppressClick = true;
         container.setPointerCapture(drag.pointerId);
-        const canSwipe = drag.hand.scrollWidth > drag.hand.clientWidth;
-        if (
-          event.pointerType === 'touch' &&
-          canSwipe &&
-          Math.abs(dx) > 1.3 * Math.abs(dy)
-        ) {
-          drag.phase = 'scroll';
+        if (swipe) {
+          drag.phase = 'swipe';
           hideKeyword();
         } else {
           liftBlock(drag);
         }
       }
       if (event.cancelable) event.preventDefault();
-      if (drag.phase === 'scroll')
-        drag.hand.scrollLeft = drag.initialScroll - dx;
-      else moveBlock(drag, event);
+      if (drag.phase === 'drag') moveBlock(drag, event);
     },
     { passive: false }
   );
@@ -248,6 +232,9 @@ function installHandControls(container, { getMode, onTarget, onDrop }) {
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (drag.phase !== 'drag') {
       finishGesture();
+      const dx = event.clientX - drag.x;
+      if (drag.phase === 'swipe' && Math.abs(dx) >= 40)
+        onSwipe(dx < 0 ? 1 : -1);
       return;
     }
     moveBlock(drag, event);

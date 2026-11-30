@@ -43,15 +43,16 @@ test('Descrições das cartas e glossário por mouse, teclado e toque', async t 
 
   await enterFirstBattle(page);
   await page.evaluate(() => {
+    profile.motionMode = 'reduced';
     const battle = run.room.battle;
     battle.hand = [inst(run, 1)];
     battle.energy = 0;
-    battle.p.flame = 3;
+    battle.p.flame = 5;
     battle.p.vulnerable = 2;
     battle.enemies[0].weak = 1;
     render();
   });
-  const card = page.locator('.hand .card');
+  const card = page.locator('.hand .card:not([hidden])');
   const vulnerable = card.locator('.carddesc [data-keyword=vulnerable]');
   assert.equal(await card.getAttribute('aria-disabled'), 'true');
   await vulnerable.scrollIntoViewIfNeeded();
@@ -61,7 +62,7 @@ test('Descrições das cartas e glossário por mouse, teclado e toque', async t 
   await vulnerable.click({ force: true });
   assert.equal(await card.count(), 1);
   await page.locator('.entity .statuses [data-keyword=flame]').hover();
-  assert.match(await tooltip.innerText(), /Próximo dano: 6/);
+  assert.match(await tooltip.innerText(), /Próximo dano: 10/);
   await page.locator('.entity.enemy .statuses [data-keyword=weak]').hover();
   assert.match(await tooltip.innerText(), /25%/);
 

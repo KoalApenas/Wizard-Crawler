@@ -35,8 +35,8 @@
 }
 
 .hand > .card {
-  --idle-rise: -13px;
-  --idle-swing: 2.4deg;
+  --idle-rise: -6.5px;
+  --idle-swing: 1.2deg;
   flex-basis: 176px;
   width: 176px;
   min-height: 228px;
@@ -226,8 +226,8 @@
 }
 
 .hand > .card[aria-disabled='true'] {
-  --idle-rise: -8px;
-  --idle-swing: 1.25deg;
+  --idle-rise: -4px;
+  --idle-swing: 0.625deg;
 }
 
 .hand > .card:is(.selected, :focus-visible, .is-tilting):not([aria-disabled='true']) {
@@ -338,7 +338,7 @@
 
 @keyframes hand-levitate {
   0%, 100% {
-    translate: 0 2px;
+    translate: 0 1px;
     rotate: calc(0deg - var(--idle-swing));
   }
   50% {
@@ -367,8 +367,8 @@
   }
 
   .hand > .card {
-    --idle-rise: -10px;
-    --idle-swing: 1.6deg;
+    --idle-rise: -5px;
+    --idle-swing: 0.8deg;
     flex-basis: 150px;
     width: 150px;
   }

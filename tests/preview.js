@@ -12,6 +12,59 @@ let {s,b,c}=setup(0);let a=b.enemies[0],z=b.enemies[1];z.vulnerable=2;z.barrier=
 ({s,b,c}=setup(3));b.p.barrier=12;eq((await E.previewDamage(s,b,c,b.enemies[0])).total,24);checks++;
 ({s,b,c}=setup(19));b.p.hp=2;eq((await E.previewDamage(s,b,c,b.enemies[0])).total,0);checks++;
 ({s,b,c}=setup(1));let order=[];const off=E.observeCombat(b,(event,state)=>{order.push([event.type,state.enemies[0].hp,state.enemies[0].vulnerable]);});await E.play(s,b,c,b.enemies[0]);off();let damage=order.findIndex(x=>x[0]==='damage'),vuln=order.findIndex(x=>x[2]===2);assert(damage>=0&&vuln>damage);checks++;
+{
+  const { s, b, c } = setup(85);
+  const target = b.enemies[0];
+  b.p.strength = 3;
+  b.p.weak = 1;
+  target.vulnerable = 1;
+  target.barrier = 4;
+  const forecast = await E.previewDamage(s, b, c, target);
+  eq(forecast.total, 11);
+  eq(forecast.blocked, 4);
+  eq(forecast.life, 7);
+  assert(await E.play(s, b, c, target));
+  eq(target.hp, 9993);
+  checks++;
+}
+{
+  const { s, b, c } = setup(88);
+  const forecast = await E.previewDamage(s, b, c, b.enemies[1]);
+  eq(forecast.all, true);
+  eq(forecast.total, 4);
+  assert(await E.play(s, b, c, null));
+  for (const enemy of b.enemies) eq(enemy.hp, 9996);
+  checks++;
+}
+{
+  const { s, b, c } = setup(125);
+  b.p.barrier = 20;
+  const target = b.enemies[0];
+  eq((await E.previewDamage(s, b, c, target)).total, 12);
+  assert(await E.play(s, b, c, target));
+  eq(target.hp, 9988);
+  checks++;
+}
+{
+  const { s, b, c } = setup(111);
+  const target = b.enemies[0];
+  target.barrier = 3;
+  eq((await E.previewDamage(s, b, c, target)).life, 6);
+  assert(await E.play(s, b, c, target));
+  eq(b.p.barrier, 3);
+  checks++;
+}
+{
+  const { s, b, c } = setup(108);
+  b.powers = [E.inst(s, 122)];
+  b.p.permanentThorns = 3;
+  assert(await E.play(s, b, c, null));
+  for (const enemy of b.enemies) eq(enemy.hp, 9993);
+  E.hit(s, b, b.enemies[0], b.p, 11);
+  eq(b.enemies[0].hp, 9990);
+  eq(b.p.hp, 79);
+  checks++;
+}
 // Every deterministic attack, both upgrades, each of two targets, three different states.
 let compares=0;
 for(let d of E.CARDS.filter(x=>x.type==='Ataque'&&x.index!==10))for(let level of [0,1])for(let target of [0,1])for(let scenario of [0,1,2]){let {s,b,c}=setup(d.index,level);b.p.strength=scenario*2;b.p.permanentStrength=scenario===2?3:0;b.p.weak=scenario===2?1:0;b.p.barrier=5+scenario*9;b.enemies[0].vulnerable=scenario;b.enemies[0].barrier=scenario*7;b.enemies[1].flame=scenario*5;b.enemies[1].thorns=scenario===2?4:0;c.uses=scenario;b.energy=4;let old=JSON.stringify({s,b});let forecast=await E.previewDamage(s,b,c,b.enemies[target]);eq(JSON.stringify({s,b}),old);let real=[];let unwatch=E.observeCombat(b,event=>{if(event.type==='damage'&&event.source==='player'&&event.attack&&event.target===String(target))real.push(event);});assert(await E.play(s,b,c,b.enemies[target]),`${d.nome}`);unwatch();eq(forecast.total,real.reduce((n,e)=>n+e.damage,0));eq(forecast.life,real.reduce((n,e)=>n+e.loss,0));eq(forecast.blocked,real.reduce((n,e)=>n+e.blocked,0));compares++;}

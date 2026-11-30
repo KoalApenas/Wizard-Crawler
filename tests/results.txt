@@ -1,17 +1,16 @@
-Wizard Crawler 0.2.2
+Wizard Crawler 0.3.0
 
 npm test
-262 verificações do motor, incluindo 100 mapas e 252 versões de cartas.
-10 casos de prévia e 480 comparações entre dano previsto e real.
-A simulação com seed 12345 manteve os resultados da versão anterior.
+265 verificações do motor, incluindo 100 mapas e 252 versões de cartas.
+15 casos de prévia e 480 comparações entre dano previsto e real.
+Na simulação com seed 12345, as três escolas venceram. A vida restante
+foi 50, 40 e 51 para Tesla, Hefesto e Netuno, respectivamente.
 
 npm run test:browser
-9 testes no Chromium. Fluxo desktop e mobile, glossário, retomada
-após recarga e HTML autocontido. Inclinação 3D, bloco seguindo o
-ponteiro, arraste para alvo único e entre vários inimigos, cancelamento
-sem gasto de Elixir, rolagem por toque e teclado. Balanço com e sem
-Elixir, preferência do sistema, opção explícita e migração de saves.
+16 testes no Chromium. Fluxo desktop e mobile, áudio dos dez arquivos,
+glossário, arraste, paginação da mão, movimento reduzido, tesouro,
+loja, Caldeirão e retomada de escolhas e preferências após recarga.
 
 npm run build
-HTML autocontido gerado. A versão fonte e a distribuição abriram
-diretamente no Chrome e iniciaram um combate.
+HTML autocontido gerado. A distribuição inclui os dez efeitos de
+áudio e roda sem servidor ou requisições externas.

@@ -123,7 +123,7 @@ const RULES = {
   barrier: 'Absorve dano antes da Vida. Dura até seu próximo turno.',
   strength: 'Cada carga acrescenta 1 ao dano de cada golpe de Ataque.',
   thorns: 'Reflete dano por golpe recebido, mesmo bloqueado.',
-  flame: 'No início do turno, causa x(x+1)/2 de dano; diminui 1 no fim.',
+  flame: 'Causa 2 de dano por carga no início do turno. Perde 1 carga no fim.',
   vulnerable: 'Recebe 50% mais dano de Ataques.',
   weak: 'Causa 25% menos dano de Ataques.',
 };
@@ -172,25 +172,25 @@ function entity(name, hp) {
     inertia: 0,
   };
 }
+const isServiceRoom = (type) => ['tesouro', 'descanso', 'loja'].includes(type);
+
 function createMap(s) {
   const layers = [];
   const cfg = CONFIG.mapa;
-  const treasure = int(s, 1, 4),
-    rest = int(s, 6, 10);
+  const reserved = new Map([
+    [int(s, 1, 6), 'tesouro'],
+    [int(s, 8, 15), 'descanso'],
+  ]);
   for (let l = 0; l < cfg.camadas_antes_boss; l++) {
-    let count = l === 0 ? 3 : int(s, ...cfg.nos_por_camada);
+    const count = l === 0 ? cfg.primeira_camada : int(s, ...cfg.nos_por_camada);
     const layer = [];
     for (let n = 0; n < count; n++) {
       let type =
         l === 0
           ? 'combate'
-          : l === treasure
-            ? 'tesouro'
-            : l === rest
-              ? 'descanso'
-              : weighted(s, Object.keys(cfg.pesos), Object.values(cfg.pesos));
-      if (l < 4 && type === 'elite') type = 'combate';
-      if (n === 0 && type === 'elite') type = 'combate';
+          : reserved.get(l) ??
+            weighted(s, Object.keys(cfg.pesos), Object.values(cfg.pesos));
+      if ((l < 4 || n === 0) && type === 'elite') type = 'combate';
       layer.push({ id: `${l}-${n}`, l, n, type, next: [] });
     }
     layers.push(layer);
@@ -215,14 +215,23 @@ function createMap(s) {
     }
     for (let x of b)
       if (!a.some((n) => n.next.includes(x.id))) pick(s, a).next.push(x.id);
-    if (a[0].type === 'elite') a[0].type = 'combate';
     if (!a[0].next.includes(b[0].id)) a[0].next.push(b[0].id);
-    for (let n of a)
-      if (n.type === 'elite')
-        for (let id of n.next) {
-          let q = b.find((x) => x.id === id);
-          if (q.type === 'elite') q.type = 'combate';
+    for (const node of a) {
+      const destinations = b.filter((room) => node.next.includes(room.id));
+      // Keep the guaranteed service floors and the boss. On other floors, a
+      // service room that follows another service room becomes a combat room.
+      if (isServiceRoom(node.type)) {
+        if (reserved.has(l + 1) || b[0].type === 'boss') node.type = 'combate';
+        else {
+          for (const room of destinations)
+            if (isServiceRoom(room.type)) room.type = 'combate';
         }
+      }
+      if (node.type === 'elite') {
+        for (const room of destinations)
+          if (room.type === 'elite') room.type = 'combate';
+      }
+    }
   }
   return layers;
 }
@@ -277,8 +286,12 @@ function enter(s, id) {
   const n = s.map.flat().find((x) => x.id === id);
   s.current = id;
   s.room = { type: n.type };
-  if (n.type === 'loja' || n.type === 'tesouro')
-    s.room.offers = offers(s, n.type === 'loja' ? 6 : 3, n.type);
+  if (n.type === 'loja')
+    s.room.offers = offers(s, CONFIG.ofertas_loja, n.type);
+  if (n.type === 'tesouro') {
+    s.room.offers = offers(s, CONFIG.ofertas_tesouro, n.type);
+    s.room.selected = [];
+  }
   if (['combate', 'elite', 'boss'].includes(n.type))
     s.room.battle = createBattle(s, n);
   return true;
@@ -311,12 +324,36 @@ function upgrade(s, uid) {
   c.level++;
   return true;
 }
+function removeCard(s, uid) {
+  if (
+    s.room?.type !== 'loja' ||
+    s.deck.length < 2 ||
+    s.gold < CONFIG.precos.remocao
+  )
+    return false;
+  const index = s.deck.findIndex((card) => card.uid === uid);
+  if (index < 0) return false;
+  s.deck.splice(index, 1);
+  s.gold -= CONFIG.precos.remocao;
+  return true;
+}
 function treasure(s, j) {
   if (s.room?.type !== 'tesouro') return false;
-  let o = s.room.offers[j];
-  if (j === -1 && !CONFIG.recusar_tesouro) return false;
-  if (j !== -1 && !o) return false;
-  if (o) s.deck.push(inst(s, o.i));
+  if (!Number.isInteger(j) || !s.room.offers[j]) return false;
+  const selected = s.room.selected ??= [];
+  const previous = selected.indexOf(j);
+  if (previous >= 0) selected.splice(previous, 1);
+  else {
+    if (selected.length >= CONFIG.escolhas_tesouro) return false;
+    selected.push(j);
+  }
+  return true;
+}
+function finishTreasure(s) {
+  if (s.room?.type !== 'tesouro') return false;
+  const selected = s.room.selected ?? [];
+  if (!selected.length && !CONFIG.recusar_tesouro) return false;
+  for (const j of selected) s.deck.push(inst(s, s.room.offers[j].i));
   return finishRoom(s);
 }
 function rest(s) {
@@ -332,14 +369,15 @@ function progression(unlocked, mage, win) {
       : unlocked;
 }
 function createBattle(s, node) {
+  const progress = node.l / (s.map.length - 1);
   let ids =
     node.type === 'boss'
       ? [7]
       : node.type === 'elite'
         ? [int(s, 5, 6)]
-        : node.l < 4
+        : progress < 1 / 3
           ? pick(s, [[0], [1, 1], [0], [1]])
-          : node.l < 8
+          : progress < 2 / 3
             ? pick(s, [[2, 0], [0, 1], [2], [1, 1]])
             : pick(s, [[3, 4], [1, 1, 1], [2, 4], [3]]);
   let b = {
@@ -425,13 +463,17 @@ function intention(e) {
   const arr = BEASTS[e.kind][e.phase ? 3 : 2];
   return arr[e.step % arr.length];
 }
-function damageValue(from, to, n, noStrength = false) {
+function cardDamageMultiplier(mage) {
+  return CONFIG.magos[mage]?.multiplicador_dano ?? 1;
+}
+function damageValue(from, to, n, noStrength = false, multiplier = 1) {
   return Math.max(
     0,
     Math.floor(
       (n + (noStrength ? 0 : strength(from))) *
         (from.weak ? 0.75 : 1) *
-        (to.vulnerable ? 1.5 : 1)
+        (to.vulnerable ? 1.5 : 1) *
+        multiplier
     )
   );
 }
@@ -487,9 +529,10 @@ function hit(
   bypass = false
 ) {
   if (!to || to.hp <= 0 || from.hp <= 0) return 0;
+  const multiplier = byCard && from === b.p ? cardDamageMultiplier(s.mage) : 1;
   let d = attack
-    ? damageValue(from, to, n, noStrength)
-    : Math.max(0, Math.floor(n));
+    ? damageValue(from, to, n, noStrength, multiplier)
+    : Math.max(0, Math.floor(n * multiplier));
   let blocked = bypass ? 0 : Math.min(to.barrier, d);
   to.barrier -= blocked;
   log(
@@ -581,12 +624,15 @@ function barrier(s, b, n, ctx = null) {
   if (n >= 10 && !b.leviathan && power(b, 122).length) {
     b.leviathan = true;
     let dmg = sumPower(b, 122, 5, 7);
-    for (let e of alive(b)) hit(s, b, b.p, e, dmg, false);
+    for (let e of alive(b)) hit(s, b, b.p, e, dmg, false, false, true);
   }
+}
+function flameDamage(stacks) {
+  return CONFIG.multiplicador_chama * stacks;
 }
 function burn(s, b, e) {
   if (e.flame <= 0 || e.hp <= 0) return false;
-  let n = (e.flame * (e.flame + 1)) / 2;
+  const n = flameDamage(e.flame);
   log(b, `${e.name}: Chama causa ${n}.`);
   hit(s, b, e, e, n, false, false, false, CONFIG.chama_ignora_barreira);
   if (e !== b.p) {
@@ -646,7 +692,8 @@ function endTurn(s, b) {
   combatEvent(b, 'enemyTurn');
   for (let c of power(b, 32)) {
     hpLoss(s, b, b.p, 1, true);
-    for (let e of alive(b)) hit(s, b, b.p, e, c.level ? 14 : 10, false);
+    for (let e of alive(b))
+      hit(s, b, b.p, e, c.level ? 14 : 10, false, false, true);
   }
   let cold = alive(b);
   if (cold.length) {
@@ -753,7 +800,7 @@ async function play(
   const dmg = (n, t = e, noStrength = false) => {
     if (t && t.hp > 0) {
       ctx.targets.add(t);
-      return hit(s, b, p, t, n, true, noStrength);
+      return hit(s, b, p, t, n, true, noStrength, true);
     }
     return 0;
   };
@@ -1275,13 +1322,16 @@ async function play(
 async function previewDamage(s, b, c, target) {
   if (!c || !ATTACKS.has(c.i) || !target || target.hp <= 0) return null;
   if (c.i === 10 && alive(b).length > 1) {
-    const vals = alive(b).map((e) => damageValue(b.p, e, 6));
+    const multiplier = cardDamageMultiplier(s.mage);
+    const perEnemyDamage = (enemy) =>
+      damageValue(b.p, enemy, 6, false, multiplier);
+    const vals = alive(b).map(perEnemyDamage);
     return {
       random: true,
       min: Math.min(...vals),
       max: Math.max(...vals),
       count: c.level ? 4 : 3,
-      perHit: damageValue(b.p, target, 6),
+      perHit: perEnemyDamage(target),
     };
   }
   const q = { seed: s.seed, uid: s.uid, mage: s.mage };
@@ -1330,9 +1380,10 @@ function settle(s) {
     s.outcome = 'win';
     return { result: 'win' };
   }
-  let reward = int(
-    s,
-    ...(s.room.type === 'elite' ? CONFIG.ouro_elite : CONFIG.ouro_combate)
+  const range = s.room.type === 'elite' ? CONFIG.ouro_elite : CONFIG.ouro_combate;
+  const reward = b.enemies.reduce(
+    (total) => total + CONFIG.multiplicador_ouro_por_inimigo * int(s, ...range),
+    0
   );
   s.gold += reward;
   s.room.reward = reward;
@@ -1349,7 +1400,9 @@ if (typeof module !== 'undefined')
     finishRoom,
     buy,
     upgrade,
+    removeCard,
     treasure,
+    finishTreasure,
     rest,
     progression,
     createBattle,
@@ -1363,6 +1416,7 @@ if (typeof module !== 'undefined')
     canPlay,
     damageValue,
     hit,
+    flameDamage,
     burn,
     decay,
     draw,

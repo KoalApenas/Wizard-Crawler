@@ -4,7 +4,7 @@ const { startGame, desktop, mobile, screenshot, enterFirstBattle, centerOf, grab
 
 function waitForPreview(page, total) {
   return page.waitForFunction(total => {
-    return document.querySelector('.hand .damage-preview')?.dataset.total === String(total);
+    return document.querySelector('.hand .card:not([hidden]) .damage-preview')?.dataset.total === String(total);
   }, total);
 }
 
@@ -53,7 +53,7 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
     previewSlot = null;
     render();
   });
-  const hand = page.locator('.hand .card');
+  const hand = page.locator('.hand .card:not([hidden])');
   const card = hand.first();
   const firstEnemy = page.locator('.enemy[data-value="0"]');
   const otherEnemy = page.locator('.enemy[data-value="1"]');
@@ -167,7 +167,7 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
   await page.waitForFunction(() => !locked);
   assert.match(await page.locator('.energyOrb').innerText(), /^3 /);
   assert.equal(await page.locator('.battle .sectionhead .pill').innerText(), 'Turno 2');
-  const drawnCards = page.locator('.hand .card-drawn');
+  const drawnCards = page.locator('.hand .card-drawn:not([hidden])');
   assert(await drawnCards.count() > 0);
   await drawnCards.first().waitFor({ state: 'detached' });
 
@@ -195,6 +195,7 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
 
   const touchPage = await openPage(mobile);
   await touchPage.evaluate(() => {
+    profile.motionMode = 'system';
     run = newRun('Tesla', 123);
     screen = 'run';
     enter(run, available(run)[0]);
@@ -215,7 +216,7 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
   await screenshot(touchPage, 'preview-mobile');
 
   await touchPage.emulateMedia({ reducedMotion: 'no-preference' });
-  const touchCard = touchPage.locator('.hand .card').first();
+  const touchCard = touchPage.locator('.hand .card:not([hidden])').first();
   await touchCard.tap();
   assert.equal(await touchCard.evaluate(el => el.classList.contains('is-tilting')), false);
 });
@@ -234,7 +235,7 @@ test('Movimento completo sobrepõe a redução do sistema e persiste após recar
   const close = page.getByRole('button', { name: 'Fechar' });
   const mode = page.locator('#motion-mode');
   const status = page.locator('#motion-status');
-  const cards = page.locator('.hand .card');
+  const cards = page.locator('.hand .card:not([hidden])');
   const playable = cards.first();
   const disabled = cards.last();
   const arena = page.locator('#arenaCanvas');
@@ -251,7 +252,9 @@ test('Movimento completo sobrepõe a redução do sistema e persiste após recar
   assert.equal(await disabled.getAttribute('aria-disabled'), 'true');
   assert.equal(await systemReduces(), true);
   await setting.click();
-  assert.equal(await mode.inputValue(), 'system');
+  assert.equal(await mode.inputValue(), 'full');
+  assert.match(await status.innerText(), /complet/i);
+  await mode.selectOption('system');
   assert.match(await status.innerText(), /reduzid/i);
   await close.click();
   await waitForReduction(true);
@@ -277,7 +280,7 @@ test('Movimento completo sobrepõe a redução do sistema e persiste após recar
   assert.equal(await canvasChanges(arena), true);
   await playable.hover({ position: { x: 24, y: 30 } });
   await page.waitForFunction(() => {
-    const card = document.querySelector('.hand .card');
+    const card = document.querySelector('.hand .card:not([hidden])');
     const transform = getComputedStyle(card.querySelector('.card-face')).transform;
     return card.classList.contains('is-tilting') && transform.startsWith('matrix3d(');
   });
@@ -313,7 +316,7 @@ test('Movimento completo sobrepõe a redução do sistema e persiste após recar
 test('Preferências antigas migram sem descartar o progresso do perfil', async t => {
   const openPage = await startGame(t);
   const examples = [
-    { legacy: false, media: 'reduce', current: 'system' },
+    { legacy: false, media: 'reduce', current: 'full' },
     { legacy: true, media: 'no-preference', current: 'reduced' }
   ];
   for (const { legacy, media, current } of examples) {
@@ -328,12 +331,13 @@ test('Preferências antigas migram sem descartar o progresso do perfil', async t
     const settings = page.getByRole('button', { name: 'Configurações' });
     await settings.click();
     assert.equal(await page.locator('#motion-mode').inputValue(), current);
-    assert.match(await page.locator('#motion-status').innerText(), /reduzid/i);
+    const reduced = current === 'reduced';
+    assert.match(await page.locator('#motion-status').innerText(), reduced ? /reduzid/i : /complet/i);
     const settingsText = await page.locator('#modal-content').innerText();
     assert.match(settingsText, /2\/3 escolas/);
     assert.match(settingsText, /2 vitórias/);
     assert.match(settingsText, /1 derrota/);
-    assert(await page.locator('body').evaluate(body => body.classList.contains('reduced')));
+    assert.equal(await page.locator('body').evaluate(body => body.classList.contains('reduced')), reduced);
     await page.close();
   }
 });
@@ -374,17 +378,18 @@ test('Feedback de Poder e Barreira do jogador, Chama e bloqueio de dano', async 
 
   await endTurn.click();
   await enemy.locator('.combat-impact[data-impact=damage][data-status=flame]').waitFor({ state: 'attached' });
-  assert(await enemy.getByText('−3 Vida · Chama', { exact: true }).isVisible());
+  assert(await enemy.getByText('−4 Vida · Chama', { exact: true }).isVisible());
   await player.locator('.combat-impact[data-impact=block]').waitFor({ state: 'attached' });
   assert(await player.getByText('6 bloqueado', { exact: true }).isVisible());
   await page.waitForFunction(() => !locked);
-  assert.match(await player.locator('small').innerText(), /73\/75 Vida/);
+  assert.match(await player.locator('small').innerText(), /78\/80 Vida/);
 });
 
 test('Um ataque em área solto num adversário atinge todo o grupo', async t => {
   const openPage = await startGame(t);
   const page = await openPage(desktop);
   await page.evaluate(() => {
+    profile.motionMode = 'reduced';
     run = newRun('Tesla', 123);
     screen = 'run';
     enter(run, available(run)[0]);
@@ -416,10 +421,11 @@ async function moveTouch(cdp, from, to) {
   }
 }
 
-test('Toque desliza a mão e o arraste solta no alvo único em movimento reduzido', async t => {
+test('Toque troca a página da mão e o arraste solta no alvo único em movimento reduzido', async t => {
   const openPage = await startGame(t);
   const page = await openPage(mobile);
   await page.evaluate(() => {
+    profile.motionMode = 'reduced';
     run = newRun('Tesla', 123);
     screen = 'run';
     enter(run, available(run)[0]);
@@ -430,25 +436,39 @@ test('Toque desliza a mão e o arraste solta no alvo único em movimento reduzid
     render();
   });
   const cdp = await page.context().newCDPSession(page);
-  const hand = page.locator('.hand .card');
+  const hand = page.locator('.hand .card:not([hidden])');
   const firstCard = hand.first();
   const enemy = page.locator('.arena .enemy');
   const ghost = page.locator('.hand-card-ghost');
   const before = await combatState(page);
+  const visibleIds = () => hand.evaluateAll(cards => cards.map(card => Number(card.dataset.value)));
+  const pager = page.locator('.hand-pager');
+  const pageCount = pager.locator('[data-page-count]');
 
+  assert.equal(await pageCount.innerText(), '1 / 4');
+  assert.deepEqual(await visibleIds(), before.hand.slice(0, 2));
   await firstCard.tap();
   assert.deepEqual(await combatState(page), before);
 
-  const panStart = await centerOf(hand.nth(1));
-  const panEnd = { x: panStart.x - 90, y: panStart.y };
-  await sendTouch(cdp, 'touchStart', panStart);
-  await moveTouch(cdp, panStart, panEnd);
-  await sendTouch(cdp, 'touchEnd');
-  await page.waitForFunction(() => document.querySelector('.hand').scrollLeft > 25);
+  async function swipe(card, horizontalDistance) {
+    const from = await centerOf(card);
+    const to = { x: from.x + horizontalDistance, y: from.y };
+    await sendTouch(cdp, 'touchStart', from);
+    await moveTouch(cdp, from, to);
+    await sendTouch(cdp, 'touchEnd');
+  }
+
+  await swipe(hand.nth(1), -90);
+  assert.equal(await pageCount.innerText(), '2 / 4');
+  assert.deepEqual(await visibleIds(), before.hand.slice(2, 4));
   assert.equal(await ghost.count(), 0);
   assert.deepEqual(await combatState(page), before);
-  await page.locator('.hand').evaluate(el => { el.scrollLeft = 0; });
-  await page.waitForFunction(() => document.querySelector('.hand').scrollLeft === 0);
+  await pager.getByRole('button', { name: 'Página anterior' }).tap();
+  assert.equal(await pageCount.innerText(), '1 / 4');
+  await swipe(hand.nth(1), -90);
+  assert.equal(await pageCount.innerText(), '2 / 4');
+  await swipe(firstCard, 90);
+  assert.equal(await pageCount.innerText(), '1 / 4');
 
   async function dragToEnemy() {
     const from = await centerOf(firstCard);

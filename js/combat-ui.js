@@ -177,7 +177,9 @@ function recordVisuals(b) {
     let heals = Object.keys(now)
       .filter((k) => now[k].hp > before[k]?.hp)
       .map((k) => ({ key: k, delta: now[k].hp - before[k].hp }));
-    const newPowers = snap.powers.filter((card) => !activePowers.has(card.uid)).length;
+    const newPowers = snap.powers.filter(
+      (card) => !activePowers.has(card.uid)
+    ).length;
     if (event.type !== 'change' || gains.length || heals.length || newPowers)
       events.push({ ...event, snap, gains, heals, newPowers });
     before = now;
@@ -214,10 +216,11 @@ function patchCombat(snap) {
     orb.innerHTML =
       ic('flask') + keywordSpan(`${snap.energy} / 3 Elixir`, 'energy');
   let logEl = app.querySelector('.log');
-  if (logEl) {
-    logEl.innerHTML = snap.log.map((x) => `<p>${keywordHTML(x)}</p>`).join('');
-    logEl.scrollTop = logEl.scrollHeight;
-  }
+  if (logEl)
+    logEl.innerHTML = snap.log
+      .slice(-1)
+      .map((x) => `<p>${keywordHTML(x)}</p>`)
+      .join('');
   let turn = app.querySelector('.battle .sectionhead .pill');
   if (turn) turn.textContent = `Turno ${snap.turn}`;
 }
@@ -280,7 +283,11 @@ function powerFX(count) {
   const color = GLOSSARY.power.color;
   restartFX(el?.querySelector('.portrait'), 'fx-cast');
   impactFX(el, 'power', color);
-  floatFX(el, count === 1 ? 'Poder ativado' : `${count} poderes ativados`, color);
+  floatFX(
+    el,
+    count === 1 ? 'Poder ativado' : `${count} poderes ativados`,
+    color
+  );
 }
 async function turnBanner(text) {
   let arena = app.querySelector('.arena');
@@ -293,11 +300,40 @@ async function turnBanner(text) {
   await pause(480);
   el.remove();
 }
+function combatSounds(event) {
+  const sounds = [];
+  if (event.type === 'damage') {
+    if (event.blocked > 0) sounds.push('barrier');
+    if (event.loss > 0) {
+      if (event.source === event.target && !event.attack) sounds.push('flame');
+      else
+        sounds.push(
+          event.source === 'player' && run.mage === 'Tesla'
+            ? 'thunder'
+            : 'sword'
+        );
+    }
+  }
+  if (event.gains.some(({ k }) => k === 'flame')) sounds.push('flame');
+  if (
+    event.gains.some(({ k }) => k !== 'flame') ||
+    event.heals.length ||
+    event.newPowers
+  )
+    sounds.push('status');
+  return sounds;
+}
 async function playVisuals(events) {
-  if (reducedMotion()) return;
+  if (reducedMotion()) {
+    for (const sound of new Set(events.flatMap(combatSounds)))
+      gameAudio.play(sound);
+    return;
+  }
   const tempo = Math.min(1, 14 / Math.max(14, events.length));
   const paced = (ms) => pause(Math.max(35, ms * tempo));
   for (let event of events) {
+    if (event.type !== 'damage')
+      combatSounds(event).forEach((sound) => gameAudio.play(sound));
     if (event.type === 'enemyTurn') {
       await turnBanner('Turno dos inimigos');
       continue;
@@ -328,6 +364,7 @@ async function playVisuals(events) {
         await paced(115);
       }
       patchCombat(event.snap);
+      combatSounds(event).forEach((sound) => gameAudio.play(sound));
       if (event.loss > 0) {
         // Chama é o golpe não ofensivo que tem a própria entidade como origem.
         const burn = event.source === event.target && !event.attack;
@@ -423,6 +460,7 @@ async function runCombatAction(
   } finally {
     locked = false;
     render();
+    if (b.hand.some((card) => !oldUids.has(card.uid))) gameAudio.play('draw');
     animateHandIn(oldUids);
   }
   if (b.result) completeBattle();

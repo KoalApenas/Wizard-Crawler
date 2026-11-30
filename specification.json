@@ -1,7 +1,7 @@
 {
   "projeto": {
     "nome": "Wizard Crawler",
-    "versao": "0.1",
+    "versao": "0.3.0",
     "idioma": "pt-BR",
     "genero": "Roguelike deckbuilder 2D por turnos",
     "plataforma": "Web, navegador desktop e mobile",
@@ -97,13 +97,13 @@
       "Hefesto desbloqueado ao vencer com Tesla",
       "Netuno desbloqueado ao vencer com Hefesto"
     ],
-    "run": "Escolher um dos três nós iniciais; depois somente saída conectada ao nó resolvido. Sem retrocesso ou salto. Boss solo final; derrota encerra a run e exige reinício.",
+    "run": "Escolher um dos três nós iniciais e seguir pelas saídas conectadas ao nó resolvido. São 20 andares, incluindo o boss solo final. As saídas de tesouro, descanso e loja levam a combate normal ou elite. A derrota encerra a run e exige reinício.",
     "salas": {
-      "combate": "1 a 3 inimigos, recompensa em ouro",
-      "elite": "miniboss solo, mais ouro",
-      "tesouro": "3 cartas distintas do mago, escolher uma",
+      "combate": "1 a 3 inimigos. Na vitória, cada inimigo vale o dobro de um sorteio de 20 a 30 ouro.",
+      "elite": "Miniboss solo. Na vitória, vale o dobro de um sorteio de 45 a 60 ouro.",
+      "tesouro": "10 cartas distintas do mago. Confirme até duas para adicionar ao deck ou saia sem escolher.",
       "descanso": "cura integral",
-      "loja": "6 ofertas do mago, duplicatas permitidas, comprar enquanto houver ouro",
+      "loja": "10 ofertas do mago, com duplicatas. Enquanto houver ouro, é possível comprar, aprimorar ou remover cartas por 20 ouro cada e manter ao menos uma carta no deck.",
       "boss": "solo, vitória encerra run"
     },
     "elixir": "Redefinir exatamente para 3 no início de cada turno do mago, independentemente do saldo anterior.",
@@ -112,7 +112,7 @@
       "forca": "Cada stack soma 1 de dano por golpe de Ataque.",
       "espinhos": "Reflete dano igual aos stacks quando atacado.",
       "barreira": "Absorve dano antes da Vida.",
-      "chama": "Dano no início do turno do portador: x*(x+1)/2; perde 1 stack ao fim do turno, sem dupla redução.",
+      "chama": "Causa 2 de dano por carga no início do turno do portador. Perde 1 carga ao fim do turno, sem dupla redução.",
       "vulneravel": "Recebe 50% mais dano de Ataques; stacks são duração.",
       "fraqueza": "Causa 25% menos dano de Ataques."
     },
@@ -121,25 +121,26 @@
   "defaults_provisorios": {
     "magos": {
       "Tesla": {
-        "vida": 90,
+        "vida": 100,
         "deck": {
-          "Descarga Básica": 8,
-          "Pulso de Ruptura": 2
+          "Descarga Básica": 4,
+          "Pulso de Ruptura": 1
         }
       },
       "Hefesto": {
-        "vida": 80,
+        "vida": 90,
         "deck": {
-          "Faísca Bruta": 5,
-          "Brasa Viva": 5
+          "Faísca Bruta": 3,
+          "Brasa Viva": 2
         }
       },
       "Netuno": {
-        "vida": 75,
+        "vida": 80,
         "deck": {
-          "Guarda de Maré": 5,
-          "Tridente de Correnteza": 5
-        }
+          "Guarda de Maré": 3,
+          "Tridente de Correnteza": 2
+        },
+        "multiplicador_dano": 1.5
       }
     },
     "compra_por_turno": 5,
@@ -153,12 +154,17 @@
       45,
       60
     ],
+    "multiplicador_ouro_por_inimigo": 2,
     "precos": {
       "comum": 40,
       "incomum": 65,
       "rara": 100,
-      "aprimoramento": 50
+      "aprimoramento": 50,
+      "remocao": 20
     },
+    "ofertas_loja": 10,
+    "ofertas_tesouro": 10,
+    "escolhas_tesouro": 2,
     "pesos_loja": [
       60,
       30,
@@ -175,7 +181,7 @@
       "rara"
     ],
     "mapa": {
-      "camadas_antes_boss": 12,
+      "camadas_antes_boss": 19,
       "nos_por_camada": [
         2,
         4
@@ -189,7 +195,9 @@
         "loja": 8
       }
     },
-    "observacao": "Todos os valores desta seção são propostas do grimório. Centralizar em configuração editável."
+    "multiplicador_chama": 2,
+    "chama_ignora_barreira": true,
+    "recusar_tesouro": true
   },
   "catalogo": {
     "total": 126,
@@ -1548,6 +1556,7 @@
       }
     ]
   },
+  "nota_historica": "A seção especificacao_detalhada reproduz páginas do grimório original. Os parâmetros e regras da versão atual estão em regras_confirmadas e defaults_provisorios.",
   "especificacao_detalhada": {
     "4": "01 / JORNADA\nO ciclo da run\nRegra: três personagens, progressão por vitórias e reinício em caso de derrota.\nEscolha do mago\nTesla está disponível inicialmente. Vencer uma run com Tesla desbloqueia Hefesto; vencer com\nHefesto desbloqueia Netuno. Os magos já desbloqueados continuam disponíveis.\nEntrada no labirinto\nEscolha um dos três pontos iniciais. Cada ponto representa uma sala, não uma ação livre no\ncenário. Após resolver a sala, escolha exclusivamente um ponto da próxima camada conectado\npor uma linha ao ponto atual.\nRotas e compromisso\nAo escolher um ramo, os outros ramos da camada ficam inacessíveis. Não se pode saltar salas,\nretornar ou atravessar uma linha que não sai da posição atual. Rotas distintas podem convergir\nmais adiante.\nFim da expedição\nTodos os caminhos válidos chegam ao boss final. Derrotá-lo encerra a run com vitória. Se a Vida\ndo mago chegar a zero antes disso, a run termina em derrota e deve ser reiniciada.\nProposta de persistência\nSomente desbloqueios, estatísticas e coleção consultável persistem entre runs. Ouro, Vida,\ncartas adquiridas e aprimoramentos são reiniciados. Um seed pode registrar a geração do mapa\npara depuração.",
     "5": "02 / MAPA\nAs salas do labirinto\nRegra: a maior parte dos pontos contém inimigos.\nCombate normal\nEnfrente de um a três inimigos simultaneamente. Ao derrotar todos, receba ouro. A Vida perdida\npermanece entre salas.\nElite\nEnfrente um único miniboss, mais difícil que um combate comum. A recompensa em ouro é\nmaior; não há aliados ou invocações que violem a regra de combate solo.\nTesouro\nSão apresentadas três cartas diferentes pertencentes ao mago escolhido. Selecione uma e\nadicione ao deck permanente da run. Proposta: permitir recusar a recompensa para evitar\ndiluição do baralho.\nDescanso\nDormir recupera toda a Vida até o máximo do personagem. Não há combate. A sala só pode ser\nresolvida uma vez.\nLoja\nO mercante apresenta seis ofertas de cartas do mago, inclusive duplicatas. Cada oferta pode ser\ncomprada uma vez enquanto houver ouro. Não há limite adicional de quantidade de compras;\nproposta: estoque não repõe na mesma visita.\nBoss\nEncontro final obrigatório com um único adversário. A vitória não exige adquirir uma recompensa\nadicional.",
@@ -1611,8 +1620,9 @@
     "Efeitos recorrentes sem tipo explícito são Poderes. Classificar demais cartas por efeito e documentar casos ambíguos.",
     "Fraqueza e Vulnerável acumulam duração. Força e Espinhos permanentes não decaem quando a carta explicita permanência.",
     "Não corrigir automaticamente cartas redundantes ou pouco úteis, como Coração da Fornalha e Colapso de Bobina. Registrar para balanceamento.",
-    "Permitir recusar tesouro como proposta configurável; loja sem reposição por visita, serviço de aprimoramento separado.",
-    "Arredondar dano de Ataque para baixo uma vez após multiplicadores. Perda direta de Vida ignora Barreira. Morte simultânea do mago e último inimigo conta como derrota, provisoriamente."
+    "O tesouro é opcional. Ofertas vendidas na loja só repõem em outra sala. Aprimoramento e remoção são serviços separados.",
+    "Arredondar o dano para baixo uma vez após os multiplicadores. Os golpes e o dano direto dos poderes das cartas de Netuno recebem 50% a mais. Chama e Espinhos obedecem às suas próprias regras.",
+    "A perda direta de Vida ignora Barreira. A morte simultânea do mago e do último inimigo conta como derrota."
   ],
   "execucao": [
     "Ler integralmente este JSON e identificar regras obrigatórias versus propostas.",
@@ -1625,11 +1635,11 @@
   "aceitacao": [
     "126 modelos únicos, todos jogáveis e aprimoráveis conforme catálogo; Raio Incandescente admite níveis ilimitados.",
     "Elixir retorna a 3 após terminar com 0, 2 ou 4; custo X consome saldo e custo 0 funciona sem Elixir.",
-    "Chama 5 causa 15 antes da ação, resta 4 no fim; inimigo morto por Chama não age.",
+    "Duas cargas de Chama causam 4 de dano antes da ação e cinco cargas causam 10. Perde-se 1 carga ao fim. Inimigo morto por Chama não age.",
     "Ataque 12 com 2 Força, Fraqueza e alvo Vulnerável causa 15 antes de Barreira; com 6 Barreira perde 9 Vida.",
     "Testar todas as cartas normais e aprimoradas, efeitos em área, múltiplos golpes, gatilhos, cópias, retenção, exaustão, Poderes, mão cheia e reembaralhamento.",
-    "Mapa tem três entradas e todas as rotas chegam ao boss; nenhum nó desconectado acessível; cada rota tem descanso e tesouro, existe rota sem elite.",
-    "Loja tem seis ofertas, duplicatas permitidas, transações atômicas; tesouro tem três distintas; descanso cura tudo; elite paga mais.",
+    "Mapa tem 20 andares e três entradas. Toda rota chega ao boss, passa por descanso e tesouro e só sai de sala de serviço em direção a combate normal ou elite. Existe rota sem elite.",
+    "Loja tem dez ofertas e aceita remoção de cartas por 20 ouro, desde que reste uma. O tesouro oferece dez modelos distintos e permite confirmar até dois. Descanso cura tudo. Ouro é calculado na vitória por inimigo, com valor dobrado.",
     "Vitórias desbloqueiam magos na ordem correta, derrota não desbloqueia.",
     "Testar uma run completa por escola e registrar dificuldades de balanceamento, sem prometer que todos os testes passaram se não foram executados.",
     "Interface sem emojis, com ícones Supericons e design efetivamente produzido com Higgsfield; sem botões falsos, assets quebrados ou erros no console."

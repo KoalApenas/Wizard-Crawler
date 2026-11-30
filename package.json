@@ -1,12 +1,12 @@
 {
   "name": "wizard-crawler",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "start": "node serve.js",
     "build": "node build.js",
     "test": "node tests/test.js && node tests/preview.js",
-    "test:browser": "node --test tests/browser.js tests/glossary.js tests/combat-visual.js"
+    "test:browser": "node --test tests/browser.js tests/glossary.js tests/combat-visual.js tests/audio.js tests/screens-v030.js"
   },
   "devDependencies": {
     "playwright": "1.65.1"
