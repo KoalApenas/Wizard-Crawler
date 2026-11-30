@@ -1,0 +1,157 @@
+.combat-impact {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  font-size: clamp(8px, 1.4vw, 13px);
+  color: var(--impact-color);
+}
+
+.combat-impact::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0.9em currentColor;
+  animation: combat-ring 0.48s cubic-bezier(0.16, 0.68, 0.36, 1) both;
+}
+
+.combat-impact[data-impact='damage']::before {
+  border-style: dashed;
+  inset: 13%;
+}
+
+.combat-impact[data-impact='block']::before {
+  border-style: double;
+  border-width: 4px;
+  border-radius: 30% 30% 44% 44%;
+}
+
+.combat-impact[data-impact='status']::before {
+  border-style: dotted;
+}
+
+.combat-impact[data-impact='power']::before {
+  outline: 1px solid currentColor;
+  outline-offset: 0.4em;
+}
+
+.combat-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0.5em currentColor;
+  animation: combat-spark-flight 0.46s ease-out both;
+}
+
+.combat-spark:nth-child(1) {
+  --spark-x: 0.5em;
+  --spark-y: -3.5em;
+  --spark-angle: 14deg;
+}
+
+.combat-spark:nth-child(2) {
+  --spark-x: 3.2em;
+  --spark-y: -2.1em;
+  --spark-angle: 56deg;
+}
+
+.combat-spark:nth-child(3) {
+  --spark-x: 3.4em;
+  --spark-y: 1.2em;
+  --spark-angle: 112deg;
+}
+
+.combat-spark:nth-child(4) {
+  --spark-x: -0.4em;
+  --spark-y: 3.4em;
+  --spark-angle: 178deg;
+}
+
+.combat-spark:nth-child(5) {
+  --spark-x: -3.1em;
+  --spark-y: 1.8em;
+  --spark-angle: 235deg;
+}
+
+.combat-spark:nth-child(6) {
+  --spark-x: -2.8em;
+  --spark-y: -2.3em;
+  --spark-angle: 305deg;
+}
+
+.combat-impact[data-impact='damage'] .combat-spark {
+  width: 0.18em;
+  height: 0.9em;
+  border-radius: 0.12em;
+}
+
+.combat-impact[data-impact='damage'][data-status='flame'] .combat-spark {
+  width: 0.35em;
+  height: 0.65em;
+  border-radius: 60% 35% 65% 55%;
+}
+
+.combat-impact[data-impact='block'] .combat-spark {
+  border-radius: 0.08em;
+}
+
+.combat-impact[data-impact='heal'] .combat-spark,
+.combat-impact[data-impact='power'] .combat-spark {
+  width: 0.75em;
+  height: 0.75em;
+}
+
+.combat-impact[data-impact='heal'] .combat-spark {
+  --spark-angle: 0deg;
+  clip-path: polygon(
+    36% 0, 64% 0, 64% 36%, 100% 36%, 100% 64%, 64% 64%,
+    64% 100%, 36% 100%, 36% 64%, 0 64%, 0 36%, 36% 36%
+  );
+}
+
+.combat-impact[data-impact='power'] .combat-spark {
+  clip-path: polygon(
+    50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%
+  );
+}
+
+@keyframes combat-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  20% { opacity: 0.8; }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes combat-spark-flight {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--spark-angle)) scale(0.45);
+  }
+  26% { opacity: 0.9; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y)))
+      rotate(var(--spark-angle)) scale(0.55);
+  }
+}
+
+.reduced .combat-impact {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-impact {
+    display: none;
+  }
+}

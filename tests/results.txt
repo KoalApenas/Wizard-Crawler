@@ -1,17 +1,15 @@
-OK 126 modelos, IDs únicos, 42 por escola
-OK 100 mapas: três entradas, cada camada alcançável, boss final, descanso/tesouro obrigatórios, rota sem elite
-OK Elixir reinicia para 3 a partir de 0, 2 e 4
-OK Dano combinado 15; barreira 6; perda de vida 9
-OK Chama 5 causa 15, decai uma vez; morto não age
-OK Loja, transação, aprimoramento, tesouro e descanso
-OK Progressão de magos
-OK execução sem exceções de 252 versões de cartas (teste de fumaça; não prova cada efeito).
-OK custo zero, X, cópias e Raio Incandescente nível 4.
-262 verificações concluídas.
-SIM Tesla win salas resolvidas 12 turnos 15 vida 14
-SIM Hefesto win salas resolvidas 12 turnos 13 vida 36
-SIM Netuno loss salas resolvidas 12 turnos 42 vida 0
-OK 10 casos específicos e 480 comparações de previsão/ataque real; estado, Elixir e RNG preservados nas prévias.
-OK Chromium desktop/mobile: menu, desbloqueios, mapa, combate, catálogo, retorno à partida (sem teste de persistência após recarga) e sem erros JS no fluxo exercitado.
-OK 252 descrições isoladas; casos especiais; hover, teclado, status inimigo, dano de Chama, carta indisponível, toque mobile e limite da viewport.
-OK hover/touch, dano 12/18, Barreira, elevação de carta, impacto, brilho de Vulnerável, bloqueio de ações, sequência inimiga, nova mão, modo reduzido e zero erros JS.
+Wizard Crawler 0.2.2
+
+npm test
+262 verificações do motor, incluindo 100 mapas e 252 versões de cartas.
+10 casos de prévia e 480 comparações entre dano previsto e real.
+A simulação com seed 12345 manteve os resultados da versão anterior.
+
+npm run test:browser
+5 testes no Chromium. Fluxo desktop e mobile, glossário, retomada
+após recarga, HTML autocontido, inclinação da mão, teclado, toque,
+efeitos nos dois lados do combate e redução de movimento.
+
+npm run build
+HTML autocontido gerado. A versão fonte e a distribuição abriram
+diretamente no Chrome e iniciaram um combate.

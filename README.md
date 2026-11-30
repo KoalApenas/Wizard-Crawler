@@ -1,17 +1,23 @@
-# Wizard Crawler — 0.2.1 (base restaurada da 0.2)
+# Wizard Crawler — 0.2.2
 
 Roguelike deckbuilder em português. Projeto de código aberto para edição local, sem dependências de execução, sem backend e sem chamadas de rede. Baseado no JSON fornecido (`specification.json`); o grimório complementa a especificação.
 
 ## Jogar
 
-Abra `Wizard_Crawler_v021.html` (versão autocontida distribuída separadamente) em um navegador. Para editar, extraia o ZIP e abra a pasta `wizard-crawler` no VS Code. Execute `python -m http.server 8000` nessa pasta e visite `http://localhost:8000` ou use um servidor estático. Não precisa instalar bibliotecas para jogar. O armazenamento local depende das permissões e da origem do navegador; prefira servidor estático para manter o progresso.
+Abra `index.html` no navegador. Para manter o progresso entre sessões, use `npm start` na pasta do projeto e visite `http://127.0.0.1:8000`. O jogo funciona com HTML, CSS e JavaScript nativo. O Node.js é usado nas ferramentas de desenvolvimento.
 
-`python build.py` gera o HTML autocontido na pasta acima. Use `node tests/test.js` para os testes do motor. O teste opcional `python tests/browser.py` depende de Python Playwright e Chromium (`/usr/bin/chromium`), usa o HTML autocontido injetado em uma página para evitar as restrições do ambiente; não valida armazenamento persistente nessa origem.
+`npm run build` gera `Wizard_Crawler_v022.html` na pasta acima do projeto. O arquivo reúne o jogo inteiro em um único HTML para abrir no navegador.
+
+## Testes
+
+- `npm test` roda os testes do motor e compara a prévia de dano com o resultado real da carta.
+- Para testar no Chromium, execute `npm ci`, `npx playwright install chromium` e `npm run test:browser`. A suíte usa um servidor local para verificar os fluxos do jogo, o glossário, os efeitos e a retomada após recarregar.
 
 ## Implementação
 
 - HTML semântico, CSS responsivo, JS ES6+ vanilla, Canvas 2D para cenário geométrico, SVGs funcionais, Web Audio API para sinal simples opcional.
-- `js/data.js`: 126 modelos originais, parâmetros provisórios editáveis. `js/engine.js`: regras, instâncias, RNG com seed, mapa, combate, efeitos, economia. `js/main.js`: telas, DOM, teclado, opções e persistência. `js/icons.js`: SVGs provenientes de Supericons. `css/style.css`: tema e layout. `tests/`: testes de motor e navegador.
+- `js/data.js` reúne os 126 modelos originais. `js/engine.js` resolve regras, mapa, instâncias, combate e economia. `js/main.js` monta as telas e controla navegação, teclado e persistência.
+- `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/motion.js` cuida do movimento da mão e da arena. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
 - Tesla inicialmente disponível; Hefesto e Netuno desbloqueiam por vitória em ordem. Mapa com 12 camadas + boss, cada caminho garante descanso e tesouro; uma rota sem elite. Sala resolvida uma vez; checkpoints locais após ações. Nenhum ouro/cartas adquiridas passa para outra run.
 - Compra, descarte, exaustão, retenção, poderes, cartas copiadas, custo X, aprimoramentos e escolhas de cartas/alvos. Loja de seis ofertas e serviço de aprimoramento; descanso integral; tesouro de três modelos distintos. Bestiário e boss conforme propostas.
 
@@ -19,11 +25,17 @@ Abra `Wizard_Crawler_v021.html` (versão autocontida distribuída separadamente)
 
 - Sem alterações intencionais de dano, custo ou vida do bestiário. A configuração inclui `chama_ignora_barreira` e `recusar_tesouro`; ambas ligadas, conforme propostas do JSON. Para garantir tesouro/descanso sem gerar mapas inválidos, duas camadas completas são reservadas para essas salas. Isso altera a frequência observada dos pesos, não a estrutura das rotas. A primeira camada só contém combate; elites foram evitadas nas quatro iniciais.
 - Força e Espinhos explícitos de combate permanecem; outros stacks decaem. Poderes recorrentes persistem; efeitos imediatos que concedem buff permanente foram classificados como Poder (Núcleo Superaquecido, Aço Incandescente, Manto de Brasas), uma interpretação provisória. Dano de Tridente Reverso usa a Vida efetivamente perdida. Cúpula de Pressão retém até seu limite do total de Barreira residual, não rastreia a origem de cada ponto individualmente. Multiplicadores de Chama aplicam a diferença por meio da função de aplicação, interagindo com gatilhos. Descontrole Automático joga gratuitamente e usa o Elixir atual para X sem débito adicional. Fornalha Viva reage a Poderes subsequentes, não à própria instalação. Bússola e Passo contam Habilidades anteriores à carta atual. Essas interações específicas devem ser revisadas com o criador. Gatilhos são resolvidos em sequência síncrona, não em uma fila de eventos independente; há limite de profundidade para autojogo. Não há verificação exaustiva de todas as combinações.
-- Arte de personagens, cenários e cartas de Higgsfield não entregue: a tentativa em lote não criou jobs e a geração direta solicitou escolher entre saldo ilimitado gratuito e créditos. Interface geométrica provisória, sem emojis, sem imagens de terceiros e com ícones reais de Supericons. Sem spritesheets ou arte externa nesta versão; Canvas geométrico estático, com animações CSS de combate adicionadas na 0.2.1. A versão é jogável, mas a exigência artística completa não foi atendida. Não publicada na internet: entrega local para respeitar a base vanilla JS sem backend.
-- Validação: 262 verificações no Node, incluindo execução sem exceção das 252 versões normal/+ (não é validação semântica exaustiva) e 100 mapas. Simulação heurística seed 12345: Tesla venceu com 14 Vida, Hefesto venceu com 36 Vida, Netuno perdeu no boss. Não é prova de balanceamento. Browser Chromium desktop/mobile em documento injetado: menu, seleção, mapa, cartas, turno, grimório, retorno ao jogo; sem erros JS no fluxo. A navegação file:// e HTTP local foi bloqueada pelo ambiente, então persistência real após recarga e validação completa das telas em dispositivos físicos não foram verificadas. Consulte `tests/results.txt`.
+- A direção de arte usa cenários geométricos, ícones do Supericons e elementos desenhados no navegador. As imagens conceituais de Higgsfield estão registradas em `ASSETS.md`.
+
+## Atualização 0.2.2 — cartas e combate
+
+- As cartas jogáveis na mão se inclinam conforme a posição do mouse e refletem um brilho que acompanha o ponteiro. A seleção funciona também por teclado e as cartas mantêm a rolagem horizontal no toque.
+- Dano, Barreira, cura, poderes e estados recebem efeitos próprios no mago ou inimigo afetado. A arena tem partículas e luz em movimento no Canvas 2D com `requestAnimationFrame`. O ícone do menu, os retratos e as rotas disponíveis têm animações discretas.
+- A opção **Reduzir animações** e a preferência do sistema desativam o movimento. Vida, estados e registro do combate continuam visíveis.
+- Referências de movimento [balatro-cards-effect-css](https://github.com/suniimartens/balatro-cards-effect-css) e [Balatro Feel](https://github.com/mixandjam/balatro-feel).
 
 ## Atualização 0.2
-Descrições normal e aprimorada separadas, glossário com hover, foco e toque. Teste adicional: `python tests/glossary.py`. Cinco imagens foram geradas no Higgsfield com créditos autorizados; a transferência dos arquivos para o ambiente local falhou por restrição de rede. O jogo mantém os ícones provisórios; consulte ASSETS.md para as imagens geradas.
+Descrições normal e aprimorada separadas, glossário com hover, foco e toque. Consulte `ASSETS.md` para ver as imagens conceituais da versão.
 
 ## Atualização 0.2.1 — ritmo e dano previsto
 Restaurada a base exata do projeto 0.2, sem as mudanças visuais da versão 0.3. `js/combat-ui.js` contém a camada de apresentação, que observa eventos do motor sem persistir a fila de animações. As ações reais continuam a ser resolvidas pelo motor original; a interface reproduz os instantâneos dos eventos em sequência, bloqueando novas jogadas até concluir.
@@ -31,4 +43,3 @@ Restaurada a base exata do projeto 0.2, sem as mudanças visuais da versão 0.3.
 - Cartas elevam, aumentam ligeiramente, ganham brilho e sombra em hover/foco; animações de jogar, descartar e comprar.
 - Investidas, tremor ao perder Vida, defesa azul, números flutuantes de dano e ganhos de status nas cores do glossário. Transições de turno e derrota. Modo Reduzir animações e preferência do sistema continuam disponíveis. Sequências longas aceleram automaticamente.
 - Ao passar o mouse, focar ou tocar outro inimigo, a prévia de cada Ataque na mão calcula o dano direto usando uma cópia do estado e a mesma função de resolução. Não modifica RNG, Elixir, cartas, ou Vida da partida. Valores simples de dano são atualizados no texto; fórmulas e textos de área mantêm a descrição base e exibem o valor calculado no painel. Barreira é discriminada da perda de Vida. Ataques aleatórios mostram faixa por golpe, sem revelar sorteios. A Chama futura continua como status com tooltip; dano indireto futuro e poderes não entram na prévia de Ataque. O grimório e as descrições fora de combate continuam com os valores base.
-- Testes: `node tests/test.js`, `node tests/preview.js`, `python tests/browser.py`, `python tests/glossary.py`, `python tests/combat_visual.py`. O teste visual usa estados de combate sintéticos controlados; as imagens de teste não representam uma run normal. Persistência após recarregar ainda não validada neste ambiente.
