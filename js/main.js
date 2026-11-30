@@ -71,7 +71,7 @@ const esc = (x) =>
       ]
   );
 const btn = (label, action, opts = {}) =>
-  `<button data-action="${action}" ${opts.value !== undefined ? `data-value="${esc(opts.value)}"` : ''} class="${opts.cls || ''}" ${opts.disabled ? 'disabled' : ''}>${opts.icon ? ic(opts.icon) : ''}${esc(label)}</button>`;
+  `<button data-action="${action}" ${opts.value !== undefined ? `data-value="${esc(opts.value)}"` : ''} class="${opts.cls || ''}" ${opts.disabled ? (opts.keyword ? 'aria-disabled="true"' : 'disabled') : ''} ${opts.keyword ? keywordAction(opts.keyword) : ''}>${opts.icon ? ic(opts.icon) : ''}${esc(label)}</button>`;
 const status = (icon, text, cls = '', title = '') =>
   `<span class="status ${cls}" title="${esc(title)}">${ic(icon)}${keywordHTML(text)}</span>`;
 function save() {
@@ -149,14 +149,15 @@ function cardHTML(
     <div class="carddesc">${keywordHTML(cardText(c))}</div>
     <div class="cardfoot">${keywordHTML((footer || d.mago + special) + damageNote)}</div>`;
   const inHand = action === 'play';
+  const isOffer = ['treasure', 'buy'].includes(action);
   const marked =
     (inHand && selected === c.uid) ||
     (action === 'treasure' && run.room.selected?.includes(value));
-  return `<${tag} class="card ${rare} ${marked ? 'selected' : ''}"
+  return `<${tag} class="card ${rare} ${isOffer ? 'offer-card' : ''} ${marked ? 'selected' : ''}"
       style="--cardaccent:${WIZARDS[d.mago].color}"
       ${(inHand && d.target) || action === 'treasure' ? `aria-pressed="${Boolean(marked)}"` : ''}
       ${action ? `data-action="${action}" data-value="${esc(value)}" ${disabled ? 'aria-disabled="true"' : ''}` : ''}>
-    ${inHand ? `<div class="card-face">${content}</div>` : content}
+    ${inHand || isOffer ? `<div class="card-face">${content}</div>` : content}
   </${tag}>`;
 }
 function render() {
@@ -185,7 +186,7 @@ function render() {
   updateCardPages();
 }
 function renderHome() {
-  app.innerHTML = `<section class="hero"><div class="sigil">${ic('book')}</div><div class="kicker">Roguelike deckbuilder / Edição 0.3.0</div><h1>WIZARD<br>CRAWLER</h1><div class="sub">O grimório das três escolas</div><p>Domine as artes arcanas. Escolha seu caminho.<br>Enfrente o Arquimago do Eclipse.</p><div class="actions">${run && !run.outcome ? btn('Continuar expedição', 'resume', { cls: 'primary', icon: 'arrow' }) : ''}${btn('Nova expedição', 'select', { cls: run && !run.outcome ? '' : 'primary' })}${btn('Consultar grimório', 'catalog', { icon: 'book' })}</div><div class="fine">${profile.unlocked}/3 escolas disponíveis · ${profile.wins} vitórias · ${profile.losses} derrotas</div></section>`;
+  app.innerHTML = `<section class="hero"><div class="sigil">${ic('book')}</div><div class="kicker">Roguelike deckbuilder / Edição 0.3.1</div><h1>WIZARD<br>CRAWLER</h1><div class="sub">O grimório das três escolas</div><p>Domine as artes arcanas. Escolha seu caminho.<br>Enfrente o Arquimago do Eclipse.</p><div class="actions">${run && !run.outcome ? btn('Continuar expedição', 'resume', { cls: 'primary', icon: 'arrow' }) : ''}${btn('Nova expedição', 'select', { cls: run && !run.outcome ? '' : 'primary' })}${btn('Consultar grimório', 'catalog', { icon: 'book' })}</div><div class="fine">${profile.unlocked}/3 escolas disponíveis · ${profile.wins} vitórias · ${profile.losses} derrotas</div></section>`;
 }
 function renderSelect() {
   let desc = [
@@ -371,25 +372,25 @@ function renderRoom() {
   const offers = room.offers
     .map((offer, index) => {
       const card = { i: offer.i, level: 0 };
-      if (treasureRoom) {
-        const chosen = picked.includes(index);
-        return cardHTML(
-          card,
-          'treasure',
-          index,
-          !chosen && picked.length >= CONFIG.escolhas_tesouro,
-          null,
-          chosen ? 'Selecionada' : 'Selecionar'
-        );
-      }
-      return cardHTML(
-        card,
-        'buy',
-        index,
-        offer.sold || run.gold < offer.price,
-        null,
-        offer.sold ? 'Vendido' : `${offer.price} ouro · Comprar`
-      );
+      const chosen = picked.includes(index);
+      const markup = treasureRoom
+        ? cardHTML(
+            card,
+            'treasure',
+            index,
+            !chosen && picked.length >= CONFIG.escolhas_tesouro,
+            null,
+            chosen ? 'Selecionada' : 'Selecionar'
+          )
+        : cardHTML(
+            card,
+            'buy',
+            index,
+            offer.sold || run.gold < offer.price,
+            null,
+            offer.sold ? 'Vendido' : `${offer.price} ouro`
+          );
+      return `<div class="offer-slot">${markup}<button type="button" class="offer-inspect" data-action="offerInfo" data-value="${index}" aria-label="Detalhes de ${esc(CARDS[offer.i].nome)}">i</button></div>`;
     })
     .join('');
   const summary = treasureRoom
@@ -408,14 +409,30 @@ function renderRoom() {
         }
       )
     : `<div class="shop-services">
-      ${btn(`Oficina · ${CONFIG.precos.aprimoramento} ouro`, 'upgradeMenu', { icon: 'wand', disabled: run.gold < CONFIG.precos.aprimoramento || !run.deck.some((c) => !c.level || c.i === 22) })}
-      ${btn(`Caldeirão · ${CONFIG.precos.remocao} ouro`, 'cauldronMenu', { icon: 'flame', cls: 'cauldron-button', disabled: run.gold < CONFIG.precos.remocao || run.deck.length < 2 })}
+      ${btn(`Oficina · ${CONFIG.precos.aprimoramento} ouro`, 'upgradeMenu', { icon: 'wand', keyword: 'workshop', disabled: run.gold < CONFIG.precos.aprimoramento || !run.deck.some((c) => !c.level || c.i === 22) })}
+      ${btn(`Caldeirão · ${CONFIG.precos.remocao} ouro`, 'cauldronMenu', { icon: 'flame', cls: 'cauldron-button', keyword: 'cauldron', disabled: run.gold < CONFIG.precos.remocao || run.deck.length < 2 })}
       </div>${btn('Sair da loja', 'leave', { cls: 'primary', icon: 'arrow' })}`;
-  app.innerHTML = `<section class="shell room-screen room-offers" data-paged-cards="room">
+  app.innerHTML = `<section class="shell room-screen room-offers">
     ${heading}<p class="room-summary">${summary}</p>
-    <div class="card-grid paged-grid" data-page-items>${offers}</div>
-    ${cardPager('room', 'Ofertas da sala')}
+    <div class="offers-grid" role="group" aria-label="Ofertas da sala">${offers}</div>
     <div class="room-actions">${footer}</div></section>`;
+}
+
+function offerDetails(index) {
+  const room = run?.room;
+  if (!['loja', 'tesouro'].includes(room?.type)) return;
+  const offer = room.offers[index];
+  if (!offer) return;
+  const card = CARDS[offer.i];
+  const price =
+    room.type === 'loja'
+      ? offer.sold
+        ? 'Vendido'
+        : `${offer.price} ouro`
+      : '';
+  openModal(`<div class="sectionhead"><h3>${esc(card.nome)}</h3>${btn('Fechar', 'close')}</div>
+    <p class="muted">${keywordHTML(`${card.mago} · ${card.type} · ${card.raridade} · ${card.custo} Elixir`)}</p>
+    <p>${keywordHTML(cardText({ i: offer.i, level: 0 }))}</p>${price ? `<p>${esc(price)}</p>` : ''}`);
 }
 function renderOutcome() {
   const win = run.outcome === 'win';
@@ -669,14 +686,14 @@ async function dispatch(a, v, keyboard = false) {
       if (run && !run.outcome && !confirm('Abandonar a expedição atual?'))
         return;
       run = newRun(v);
-      cardPages.room = cardPages.hand = 0;
+      cardPages.hand = 0;
       screen = 'run';
       selected = null;
       save();
       break;
     case 'enter':
       if (enter(run, v)) {
-        cardPages.room = cardPages.hand = 0;
+        cardPages.hand = 0;
         selected = null;
         previewSlot = null;
         if (run.room.battle?.hand.length) gameAudio.play('draw');
@@ -747,11 +764,14 @@ async function dispatch(a, v, keyboard = false) {
       break;
     case 'buy':
       if (buy(run, Number(v))) {
-        gameAudio.play('draw');
+        gameAudio.play('purchase');
         save();
         notify('Carta adicionada ao deck.');
       }
       break;
+    case 'offerInfo':
+      offerDetails(Number(v));
+      return;
     case 'upgradeMenu':
       shopService('upgrade');
       return;

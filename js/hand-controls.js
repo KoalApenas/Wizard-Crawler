@@ -3,6 +3,7 @@ function installHandControls(
   { getMode, onTarget, onDrop, onSwipe }
 ) {
   const cardSelector = '.hand .card[data-action="play"]';
+  const tiltSelector = `${cardSelector}, .offers-grid .offer-card`;
   const tiltProperties = ['--tilt-x', '--tilt-y', '--shine-x', '--shine-y'];
   let tilted = null;
   let gesture = null;
@@ -18,13 +19,13 @@ function installHandControls(
   }
 
   function tiltCard(event) {
-    const card = event.target.closest(cardSelector);
+    const card = event.target.closest(tiltSelector);
     if (
       gesture ||
       event.pointerType !== 'mouse' ||
       reducedMotion() ||
       !card ||
-      !getMode(Number(card.dataset.value))
+      (card.matches(cardSelector) && !getMode(Number(card.dataset.value)))
     ) {
       resetTilt();
       return;

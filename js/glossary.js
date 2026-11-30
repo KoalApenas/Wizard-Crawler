@@ -180,6 +180,18 @@ const GLOSSARY = {
     desc: 'Melhoria permanente da carta nesta expedição. Normalmente só pode ocorrer uma vez; Raio Incandescente permite aprimoramentos ilimitados.',
     aliases: ['Aprimoramentos?(?: ilimitados)?', 'Aprimorada', 'Aprimorado'],
   },
+  workshop: {
+    name: 'Oficina',
+    color: '#e6cf9b',
+    desc: `Aprimora uma carta por ${CONFIG.precos.aprimoramento} ouro. A versão mais forte permanece no seu deck pelo resto da expedição.`,
+    aliases: ['Oficina'],
+  },
+  cauldron: {
+    name: 'Caldeirão',
+    color: '#ffb19b',
+    desc: `Remove uma carta do seu deck pelo resto da expedição por ${CONFIG.precos.remocao} ouro. É preciso manter pelo menos uma carta.`,
+    aliases: ['Caldeirão(?: da Bruxa)?'],
+  },
   inertia: {
     name: 'Inércia Térmica',
     color: '#ffbc85',
@@ -219,6 +231,9 @@ const keywordRegex = new RegExp(
 function keywordSpan(text, key, extra = '') {
   const g = GLOSSARY[key];
   return `<span class="keyword" tabindex="0" data-keyword="${key}"${extra ? ` data-extra="${esc(extra)}"` : ''} style="--keyword-color:${g.color}">${esc(text)}</span>`;
+}
+function keywordAction(key) {
+  return `data-keyword="${esc(key)}" data-keyword-action`;
 }
 function keywordHTML(text) {
   text = String(text ?? '');
@@ -293,8 +308,10 @@ document.addEventListener(
   (e) => {
     let el = e.target.closest?.('[data-keyword]');
     if (el) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      if (!el.hasAttribute('data-keyword-action')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
       showKeyword(el);
     } else hideKeyword();
   },
@@ -308,7 +325,7 @@ document.addEventListener(
       e.preventDefault();
       e.stopImmediatePropagation();
     } else if (
-      e.target.matches?.('[data-keyword]') &&
+      e.target.matches?.('[data-keyword]:not([data-keyword-action])') &&
       ['Enter', ' '].includes(e.key)
     ) {
       e.preventDefault();

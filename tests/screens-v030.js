@@ -57,6 +57,48 @@ async function openRoomFromMap(page, type) {
   await page.locator(`.node.available[data-value="${destination}"]`).click();
 }
 
+async function checkOffers(page) {
+  const grid = page.locator('.offers-grid');
+  const cards = grid.locator('.offer-card');
+  const { rows, angles } = await grid.evaluate((element) => {
+    const slots = [...element.querySelectorAll('.offer-slot')];
+    const tops = slots.map((slot) => slot.getBoundingClientRect().top);
+    return {
+      rows: [...new Set(tops)].map(
+        (top) => tops.filter((value) => value === top).length
+      ),
+      angles: slots.map(
+        (slot) =>
+          getComputedStyle(slot.querySelector('.card-face')).animationName
+      ),
+    };
+  });
+  assert.deepEqual(rows, [5, 5]);
+  assert.deepEqual(angles, Array(10).fill('hand-levitate'));
+  assert.equal(await page.locator('.room-offers .card-pager').count(), 0);
+  await checkViewport(page, [
+    '.room-offers .sectionhead',
+    '.offer-slot',
+    '.offer-inspect',
+    '.room-actions',
+  ]);
+
+  for (let index = 0; index < 10; index++) {
+    const card = cards.nth(index);
+    await card.hover({ position: { x: 12, y: 12 } });
+    assert(
+      await card.evaluate((element) => {
+        const face = element.querySelector('.card-face');
+        return (
+          element.classList.contains('is-tilting') &&
+          getComputedStyle(face, '::after').animationName === 'hand-foil'
+        );
+      })
+    );
+  }
+  await page.mouse.move(1, 1);
+}
+
 test('Mapa de 20 andares, tesouro de dez ofertas e duas escolhas persistidas', async (t) => {
   const openPage = await startGame(t);
   const page = await openPage({
@@ -66,19 +108,18 @@ test('Mapa de 20 andares, tesouro de dez ofertas e duas escolhas persistidas', a
   });
   await openRoomFromMap(page, 'tesouro');
   const cards = page.locator('[data-action="treasure"]');
-  assert.equal(await cards.count(), 10);
-  await checkViewport(page, [
-    '.room-offers .sectionhead',
-    '.room-offers .card:not([hidden])',
-    '.room-actions',
-  ]);
+  await checkOffers(page);
+  const name = await cards
+    .last()
+    .locator('.cardtitle > span')
+    .first()
+    .innerText();
+  await page.locator('.offer-inspect').last().tap();
+  assert(await page.getByRole('heading', { name, exact: true }).isVisible());
+  assert.match(await page.locator('#modal-content').innerText(), /Elixir/);
+  await page.getByRole('button', { name: 'Fechar' }).tap();
   await cards.first().click();
-  await page
-    .getByRole('navigation', { name: 'Ofertas da sala' })
-    .getByRole('button', { name: 'Próxima página' })
-    .click();
-  const second = page.locator('[data-action="treasure"]:not([hidden])').first();
-  await second.click();
+  await cards.last().click();
   assert.equal(
     await page.locator('[data-action="treasure"][aria-pressed="true"]').count(),
     2
@@ -123,11 +164,7 @@ test('Loja de dez ofertas, compra e remoção permanente no Caldeirão', async (
     hasTouch: true,
   });
   await openRoomFromMap(page, 'loja');
-  assert.equal(await page.locator('[data-action="buy"]').count(), 10);
-  await checkViewport(page, [
-    '.room-offers .card:not([hidden])',
-    '.room-actions',
-  ]);
+  await checkOffers(page);
   await page.getByRole('button', { name: /Caldeirão/ }).click();
   assert.equal(
     await page.getByRole('heading', { name: 'O Caldeirão da Bruxa' }).count(),
@@ -166,6 +203,40 @@ test('Loja de dez ofertas, compra e remoção permanente no Caldeirão', async (
     ]),
     [180 - offer.price, 5, true]
   );
+});
+
+test('Seleção de escola compacta e arena menor com retratos destacados', async (t) => {
+  const openPage = await startGame(t);
+  const page = await openPage({ viewport: { width: 1920, height: 949 } });
+  await page.getByRole('button', { name: 'Nova expedição' }).click();
+  const schoolHeights = await page
+    .locator('.school')
+    .evaluateAll((schools) =>
+      schools.map((school) => school.getBoundingClientRect().height)
+    );
+  assert.equal(schoolHeights.length, 3);
+  assert(schoolHeights.every((height) => height >= 210 && height <= 420));
+  await checkViewport(page, [
+    '.school-screen .school',
+    '.school-screen .school button',
+  ]);
+  await screenshot(page, 'schools-v031', false);
+  await page.getByRole('button', { name: 'Iniciar expedição' }).click();
+  await page.locator('.node.available').first().click();
+  const arena = await page.locator('.arena').boundingBox();
+  assert(arena.height < 360 && arena.width < 1480);
+  const portraits = await page
+    .locator('.arena .portrait')
+    .evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().width)
+    );
+  assert(portraits.every((width) => width >= 100));
+  await checkViewport(page, [
+    '.arena .entity',
+    '.combatline button',
+    '.hand .card:not([hidden])',
+  ]);
+  await screenshot(page, 'arena-v031', false);
 });
 
 test('Combate cabe na janela com quatro retratos e dez cartas paginadas', async (t) => {

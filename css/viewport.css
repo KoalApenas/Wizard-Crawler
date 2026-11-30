@@ -1,6 +1,5 @@
 :root {
   --hand-page-size: 2;
-  --room-page-size: 2;
   --dialog-page-size: 2;
   --viewport-inset: clamp(7px, 1.5vw, 24px);
 }
@@ -9,7 +8,7 @@
   :root { --hand-page-size: 3; }
 }
 @media (min-width: 560px) {
-  :root { --room-page-size: 3; --dialog-page-size: 3; }
+  :root { --dialog-page-size: 3; }
 }
 @media (min-width: 590px) {
   :root { --hand-page-size: 4; }
@@ -18,16 +17,13 @@
   :root { --hand-page-size: 5; }
 }
 @media (min-width: 900px) {
-  :root { --room-page-size: 5; --dialog-page-size: 4; }
+  :root { --dialog-page-size: 4; }
 }
 @media (min-width: 930px) {
   :root { --hand-page-size: 6; }
 }
 @media (min-width: 1080px) {
   :root { --hand-page-size: 7; }
-}
-@media (min-width: 1120px) {
-  :root { --room-page-size: 6; }
 }
 @media (min-width: 1240px) {
   :root { --hand-page-size: 8; }
@@ -231,6 +227,20 @@ body {
   padding: 5px 9px;
 }
 
+@media (min-width: 560px) and (min-height: 600px) {
+  .school-screen .schoolgrid {
+    align-self: start;
+  }
+
+  .school-screen .school {
+    min-height: clamp(295px, 36dvh, 355px);
+  }
+
+  .school-screen .school .stats {
+    margin-bottom: 16px;
+  }
+}
+
 .room-screen:not(.room-offers) {
   align-content: center;
 }
@@ -286,11 +296,13 @@ body {
 }
 
 .battle {
+  --battle-console-width: min(100%, 1180px);
+  --battle-arena-height: clamp(152px, 33dvh, 323px);
   --battle-card-height: clamp(168px, 34dvh, 270px);
   display: grid;
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(96px, 1fr) auto auto auto var(--battle-card-height) auto auto;
+  grid-template-rows: auto minmax(96px, var(--battle-arena-height)) auto auto auto var(--battle-card-height) auto auto;
   grid-template-areas:
     'heading'
     'arena'
@@ -313,11 +325,17 @@ body {
 .battle > .hand-pager { grid-area: hand-pager; }
 .battle > .log { grid-area: log; }
 
+.battle > :is(.sectionhead, .arena, .combatline, #hand-instruction, .preview-target, .log) {
+  width: var(--battle-console-width);
+  justify-self: center;
+}
+
 .battle .arena {
   min-height: 0;
   padding: clamp(4px, 1.5dvh, 13px) clamp(4px, 1.2vw, 14px);
-  gap: clamp(4px, 1.15vw, 14px);
+  gap: clamp(4px, 2vw, 34px);
   align-items: center;
+  justify-content: center;
   overflow: clip;
 }
 
@@ -332,14 +350,15 @@ body {
 }
 
 .battle .arena .portrait {
-  inline-size: clamp(32px, 10dvh, 92px);
-  block-size: clamp(32px, 10dvh, 92px);
+  inline-size: clamp(32px, 12dvh, 120px);
+  block-size: clamp(32px, 12dvh, 120px);
   flex: 0 0 auto;
+  box-shadow: 0 0 15px color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .battle .arena .portrait svg {
-  inline-size: 53%;
-  block-size: 53%;
+  inline-size: 58%;
+  block-size: 58%;
 }
 
 .battle .arena strong {
@@ -367,6 +386,34 @@ body {
 
 .battle .arena .statuses .keyword {
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) and (min-height: 670px) {
+  .battle {
+    align-content: safe center;
+  }
+
+  .battle .arena .entity {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .battle .arena .entity.player:not(.is-drop-eligible) {
+    border-color: color-mix(in srgb, var(--accent) 50%, #45536b);
+  }
+
+  .battle .arena .entity strong {
+    font-size: 17px;
+  }
+
+  .battle .arena .entity .intent,
+  .battle .arena .entity small {
+    font-size: 14px;
+  }
+
+  .battle .arena .lifeBar {
+    height: 9px;
+  }
 }
 
 .battle .combatline {
@@ -616,16 +663,8 @@ body {
   gap: 7px;
 }
 
-.room-offers .paged-grid {
-  --page-columns: var(--room-page-size);
-}
-
-#modal .paged-grid {
-  --page-columns: var(--dialog-page-size);
-}
-
 .paged-grid {
-  grid-template-columns: repeat(var(--page-columns, 2), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--dialog-page-size), minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   gap: clamp(4px, 1.2vw, 10px);
@@ -637,14 +676,6 @@ body {
   max-height: 305px;
   overflow: hidden;
   padding: clamp(4px, 1vw, 10px);
-}
-
-.room-offers .paged-grid {
-  align-self: center;
-}
-
-.room-offers .paged-grid .card {
-  min-height: min(100%, 178px);
 }
 
 #modal {
@@ -741,6 +772,10 @@ body {
     block-size: clamp(32px, 12vw, 66px);
   }
 
+  .battle .arena {
+    gap: clamp(4px, 1.15vw, 14px);
+  }
+
   .battle .arena .entity strong,
   .battle .arena .entity small {
     font-size: 10.5px;
@@ -765,6 +800,7 @@ body {
   .school-screen .schoolgrid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(3, minmax(0, 1fr));
+    max-height: 450px;
   }
 
   .school-screen .school {
@@ -928,7 +964,12 @@ body {
 }
 
 @media (max-height: 460px) and (orientation: landscape) {
+  .school-screen .schoolgrid {
+    align-self: start;
+  }
+
   .school-screen .school {
+    min-height: 130px;
     padding: 5px;
   }
 
@@ -978,6 +1019,10 @@ body {
 
   .battle .arena .entity :is(strong, small, .intent) {
     font-size: 9px;
+  }
+
+  .battle .arena .status[data-status-value] {
+    padding-block: 0;
   }
 
   .battle .combatline .actions button {

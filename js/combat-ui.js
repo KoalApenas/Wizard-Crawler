@@ -304,15 +304,8 @@ function combatSounds(event) {
   const sounds = [];
   if (event.type === 'damage') {
     if (event.blocked > 0) sounds.push('barrier');
-    if (event.loss > 0) {
-      if (event.source === event.target && !event.attack) sounds.push('flame');
-      else
-        sounds.push(
-          event.source === 'player' && run.mage === 'Tesla'
-            ? 'thunder'
-            : 'sword'
-        );
-    }
+    if (event.loss > 0)
+      sounds.push(event.source === event.target && !event.attack ? 'flame' : 'sword');
   }
   if (event.gains.some(({ k }) => k === 'flame')) sounds.push('flame');
   if (

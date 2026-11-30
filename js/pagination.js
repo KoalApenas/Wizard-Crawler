@@ -1,5 +1,5 @@
 // The viewport stylesheet sets how many full cards fit on each screen.
-const cardPages = { hand: 0, room: 0, dialog: 0, log: 0 };
+const cardPages = { hand: 0, dialog: 0, log: 0 };
 
 function cardPageSize(group) {
   if (group === 'log') return 4;

@@ -1,4 +1,4 @@
-Wizard Crawler 0.3.0
+Wizard Crawler 0.3.1
 
 npm test
 265 verificações do motor, incluindo 100 mapas e 252 versões de cartas.
@@ -7,10 +7,10 @@ Na simulação com seed 12345, as três escolas venceram. A vida restante
 foi 50, 40 e 51 para Tesla, Hefesto e Netuno, respectivamente.
 
 npm run test:browser
-16 testes no Chromium. Fluxo desktop e mobile, áudio dos dez arquivos,
-glossário, arraste, paginação da mão, movimento reduzido, tesouro,
-loja, Caldeirão e retomada de escolhas e preferências após recarga.
+19 testes no Chromium. Seleção e arena compactas, dez ofertas em duas
+fileiras com brilho, dicas de Oficina e Caldeirão, áudio de compra
+restrito à loja, dano com espada, arraste, toque e retomada após recarga.
 
 npm run build
-HTML autocontido gerado. A distribuição inclui os dez efeitos de
-áudio e roda sem servidor ou requisições externas.
+HTML autocontido gerado. A distribuição inclui os nove arquivos de
+áudio em uso e roda sem servidor ou requisições externas.

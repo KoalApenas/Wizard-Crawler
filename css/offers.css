@@ -1,0 +1,173 @@
+.room-screen.room-offers {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  max-block-size: 700px;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  isolation: isolate;
+  justify-self: center;
+  inline-size: min(100%, 960px);
+  min-block-size: 0;
+  gap: clamp(4px, 1.2vmin, 14px);
+  padding: clamp(3px, 1vmin, 8px) 4px;
+}
+
+.offer-slot {
+  position: relative;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.offer-slot:has(.offer-card:is(.is-tilting, :focus-visible)),
+.offer-slot:focus-within {
+  z-index: 2;
+}
+
+.offers-grid .offer-card.card {
+  --idle-rise: -3px;
+  --idle-swing: 0.6deg;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  outline-offset: 2px;
+}
+
+.offer-slot:nth-child(3n + 2) .offer-card {
+  --idle-delay: -1.35s;
+}
+.offer-slot:nth-child(3n) .offer-card {
+  --idle-delay: -2.7s;
+}
+
+.offer-card:not(.is-tilting, :focus-visible) .card-face {
+  animation: hand-levitate 4s ease-in-out var(--idle-delay, 0s) infinite;
+}
+
+.offer-card .card-face {
+  padding: clamp(4px, 1vmin, 10px);
+}
+
+.offer-card:is(.selected, :focus-visible) .card-face {
+  border-color: #f6ddae;
+}
+
+.offer-card.is-tilting .card-face {
+  --face-scale: 1.045;
+  --face-lift: -3px;
+  box-shadow:
+    0 6px 15px #0009,
+    0 0 15px color-mix(in srgb, var(--foil-color) 45%, transparent);
+}
+
+.offer-card .cardtitle {
+  gap: 2px;
+  align-items: flex-start;
+}
+
+.offer-card .cardtitle > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.offer-card .cardcost {
+  flex: none;
+  inline-size: clamp(14px, 3.3vmin, 27px);
+  block-size: clamp(14px, 3.3vmin, 27px);
+}
+
+.offer-card .cardart {
+  min-block-size: 13px;
+  max-block-size: clamp(26px, 6dvh, 58px);
+  flex: 1 1 52px;
+}
+
+.offer-card .cardart svg {
+  inline-size: clamp(18px, 4.5vmin, 38px);
+  block-size: clamp(18px, 4.5vmin, 38px);
+}
+
+.offer-card .cardtype,
+.offer-card .cardfoot {
+  flex: none;
+}
+
+.offer-card .carddesc {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.offer-card .cardfoot {
+  padding-inline-end: 18px;
+}
+
+.offer-inspect {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 4px;
+  inset-block-end: 4px;
+  padding: 0;
+  inline-size: 19px;
+  block-size: 19px;
+  border-radius: 50%;
+  color: #e4eeff;
+  background: #111c30;
+  font:
+    700 11px/1 system-ui,
+    sans-serif;
+}
+
+.shop-services button[aria-disabled='true'] {
+  opacity: 0.64;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px), (max-height: 540px) {
+  .offer-card .carddesc {
+    display: none;
+  }
+  .offer-card .cardtitle {
+    font-size: clamp(9px, 2.5vmin, 13px);
+  }
+  .offer-card .cardtype {
+    font-size: clamp(7px, 1.7vmin, 9px);
+  }
+  .offer-card .cardfoot {
+    font-size: clamp(8px, 2vmin, 11px);
+  }
+  .offer-card .cardcost {
+    font-size: max(9px, 2.1vmin);
+  }
+}
+
+@media (max-width: 430px), (max-height: 390px) {
+  .offer-card .cardtitle {
+    display: block;
+  }
+  .offer-card .cardcost {
+    float: inline-end;
+  }
+  .offer-card .cardtype {
+    display: none;
+  }
+  .offer-card .cardfoot {
+    white-space: normal;
+  }
+  .offer-inspect {
+    inline-size: 16px;
+    block-size: 16px;
+    inset-inline-end: 3px;
+  }
+  .offer-card .cardart {
+    margin-block: 2px;
+  }
+}

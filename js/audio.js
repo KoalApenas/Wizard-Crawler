@@ -1,17 +1,18 @@
 /* Short local sound effects. The game releases actions independently of playback. */
 const gameAudio = (() => {
+  const cardMovement = 'audios/segurando-carta.wav';
   const cues = {
     hover: { file: 'audios/passando-o-mouse-carta.wav', gain: 0.3, gap: 130, quiet: true },
     button: { gain: 0.14, gap: 90, quiet: true },
-    grab: { file: 'audios/segurando-carta.wav', gain: 0.58, gap: 100 },
+    grab: { file: cardMovement, gain: 0.58, gap: 100 },
     play: { file: 'audios/jogand-carta.wav', gain: 0.68, gap: 90 },
-    draw: { file: 'audios/comprando-carta.mp3', gain: 0.56, gap: 550 },
+    draw: { file: cardMovement, gain: 0.34, gap: 230, quiet: true },
+    purchase: { file: 'audios/comprando-carta.mp3', gain: 0.56, gap: 550 },
     treasure: { file: 'audios/pegando-carta-tesouro.wav', gain: 0.8, gap: 200 },
     status: { file: 'audios/aplicando-status.wav', gain: 0.64, gap: 120 },
     flame: { file: 'audios/aplicando-chama.wav', gain: 0.72, gap: 155 },
     barrier: { file: 'audios/dano-na-barreira.wav', gain: 0.75, gap: 170 },
     sword: { file: 'audios/dano-na-vida-por-espada.mp3', gain: 0.76, gap: 140 },
-    thunder: { file: 'audios/dano-de-trovão.wav', gain: 0.72, gap: 165 },
   };
   const maxVoices = 5;
   const voices = new Set();

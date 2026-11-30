@@ -1,23 +1,26 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { buildHtml } = require('../build.js');
-const { startGame, desktop, mobile, dragCard } = require('./browser-fixture.js');
+const { startGame, desktop, mobile, dragCard, enterFirstBattle } = require('./browser-fixture.js');
 
 const files = {
   hover: 'passando-o-mouse-carta.wav',
   grab: 'segurando-carta.wav',
   play: 'jogand-carta.wav',
-  draw: 'comprando-carta.mp3',
+  draw: 'segurando-carta.wav',
+  purchase: 'comprando-carta.mp3',
   treasure: 'pegando-carta-tesouro.wav',
   status: 'aplicando-status.wav',
   flame: 'aplicando-chama.wav',
   barrier: 'dano-na-barreira.wav',
   sword: 'dano-na-vida-por-espada.mp3',
-  thunder: 'dano-de-trovão.wav',
 };
+const audioFiles = [...new Set(Object.values(files))];
+const mime = file => file.endsWith('.wav') ? 'wav' : 'mpeg';
 
 async function observeSounds(page) {
   await page.evaluate(() => {
@@ -25,7 +28,9 @@ async function observeSounds(page) {
     const startBuffer = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       startBuffer.apply(this, args);
-      audioProbe.starts.push({ kind: 'file', duration: this.buffer.duration, state: this.context.state });
+      const sound = { kind: 'file', duration: this.buffer.duration, state: this.context.state, ended: false };
+      this.addEventListener('ended', () => { sound.ended = true; }, { once: true });
+      audioProbe.starts.push(sound);
     };
     const startOscillator = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (...args) {
@@ -75,24 +80,25 @@ async function checkCues(page) {
     gameAudio.configure({ mute: false, volume: 0 });
     const zero = await gameAudio.play('button');
     gameAudio.configure({ mute: false, volume: 0.25 });
+    const removedThunder = await gameAudio.play('thunder');
     const [played, overlap] = await Promise.all([gameAudio.play('button'), gameAudio.play('button')]);
-    return { muted, zero, played, overlap, last: audioProbe.starts.at(-1), gain: audioProbe.master.gain.value };
+    return { muted, zero, removedThunder, played, overlap, last: audioProbe.starts.at(-1), gain: audioProbe.master.gain.value };
   });
   assert.deepEqual(volumeCheck, {
-    muted: false, zero: false, played: true, overlap: false,
+    muted: false, zero: false, removedThunder: false, played: true, overlap: false,
     last: { kind: 'button', state: 'running' }, gain: 0.25
   });
 }
 
-test('Os dez arquivos de som locais são servidos com MIME correto e tocam após interação', async t => {
+test('Os nove arquivos de som em uso tocam após interação e são servidos com MIME correto', async t => {
   const openPage = await startGame(t);
   const page = await openPage(desktop);
   const responses = observeAudioResponses(page);
   await checkCues(page);
-  for (const file of Object.values(files)) {
+  for (const file of audioFiles) {
     const response = responses.get(file);
     assert.equal(response?.status(), 200, file);
-    assert.equal(response.headers()['content-type'], file.endsWith('.wav') ? 'audio/wav' : 'audio/mpeg', file);
+    assert.equal(response.headers()['content-type'], 'audio/' + mime(file), file);
   }
 
   const touchPage = await openPage(mobile);
@@ -105,12 +111,10 @@ test('Os dez arquivos de som locais são servidos com MIME correto e tocam após
 test('O HTML autocontido incorpora e reproduz o áudio sem pedir arquivos externos', async t => {
   const html = buildHtml();
   const embedded = [...html.matchAll(/'data:audio\/(wav|mpeg);base64,([^']+)'/g)];
-  assert.equal(embedded.length, Object.keys(files).length);
-  for (const [index, file] of Object.values(files).entries()) {
-    const [, mime, base64] = embedded[index];
-    assert.equal(mime, file.endsWith('.wav') ? 'wav' : 'mpeg', file);
-    assert.deepEqual(Buffer.from(base64, 'base64'), readFileSync(join(__dirname, '../audios', file)), file);
-  }
+  const fingerprint = (format, data) => format + ':' + createHash('sha256').update(data).digest('hex');
+  const embeddedFiles = embedded.map(([, format, data]) => fingerprint(format, Buffer.from(data, 'base64')));
+  const expectedFiles = audioFiles.map(file => fingerprint(mime(file), readFileSync(join(__dirname, '../audios', file))));
+  assert.deepEqual(embeddedFiles.sort(), expectedFiles.sort());
   const openPage = await startGame(t);
   const page = await openPage(desktop, html);
   const requested = [];
@@ -139,7 +143,7 @@ test('Som acompanha arraste e combate com animações reduzidas; áudio e volume
   await page.keyboard.press('Space');
   const card = page.locator('.hand .card');
   const enemy = page.locator('.arena .enemy');
-  const awaitedFiles = ['hover', 'grab', 'play', 'barrier', 'thunder', 'status'].map(cue => files[cue]);
+  const awaitedFiles = ['hover', 'grab', 'play', 'barrier', 'sword', 'status'].map(cue => files[cue]);
   const heard = awaitedFiles.map(file => page.waitForResponse(response => {
     return decodeURIComponent(new URL(response.url()).pathname) === '/audios/' + file;
   }));
@@ -160,11 +164,50 @@ test('Som acompanha arraste e combate com animações reduzidas; áudio e volume
   await volume.press('ArrowLeft');
   const savedValue = await volume.inputValue();
   await page.locator('#mute').check();
-  assert.equal(await page.evaluate(() => gameAudio.play('thunder')), false);
+  assert.equal(await page.evaluate(() => gameAudio.play('sword')), false);
   await page.reload();
   await page.getByRole('button', { name: 'Configurações' }).click();
   assert(await page.locator('#mute').isChecked());
   assert.equal(await volume.inputValue(), savedValue);
+});
+
+test('Entrada e compra de cartas em combate usam papel, e só a compra na loja toca caixa', async t => {
+  const openPage = await startGame(t);
+  const page = await openPage(desktop);
+  const responses = observeAudioResponses(page);
+  await observeSounds(page);
+  await page.evaluate(() => {
+    profile.motionMode = 'reduced';
+    render();
+  });
+  await enterFirstBattle(page);
+  await page.waitForFunction(() => audioProbe.starts.some(sound => sound.kind === 'file' && sound.ended));
+  assert.deepEqual([...responses.keys()], [files.draw]);
+
+  const drawDuration = await page.evaluate(() => audioProbe.starts.find(sound => sound.kind === 'file').duration);
+  await page.getByRole('button', { name: 'Encerrar turno' }).click();
+  await page.waitForFunction(duration => {
+    return !locked && audioProbe.starts.filter(sound => sound.kind === 'file' && sound.duration === duration).length === 2;
+  }, drawDuration);
+  assert.equal(responses.has(files.purchase), false);
+
+  await page.evaluate(() => {
+    run.gold = 0;
+    run.room = { type: 'loja', offers: offers(run, 10, 'loja') };
+    render();
+  });
+  const offer = page.locator('[data-action="buy"]:not([hidden])').first();
+  await offer.click({ force: true });
+  assert.equal(responses.has(files.purchase), false);
+  await page.evaluate(() => {
+    run.gold = 200;
+    render();
+  });
+  await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/audios/' + files.purchase),
+    offer.click()
+  ]);
+  assert.equal(await page.evaluate(() => run.room.offers[0].sold), true);
 });
 
 test('Abrir o index.html direto também permite tocar o som da pasta ao lado', async t => {

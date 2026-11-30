@@ -1,4 +1,4 @@
-# Wizard Crawler — 0.3.0
+# Wizard Crawler — 0.3.1
 
 Roguelike deckbuilder em português. Projeto estático, sem dependências de execução ou backend. O grimório complementa a especificação em `specification.json`.
 
@@ -6,7 +6,7 @@ Roguelike deckbuilder em português. Projeto estático, sem dependências de exe
 
 Jogue no [GitHub Pages](https://koalapenas.github.io/Wizard-Crawler/) ou abra `index.html` no navegador. Para manter o progresso local entre sessões, use `npm start` na pasta do projeto e visite `http://127.0.0.1:8000`. O jogo funciona com HTML, CSS e JavaScript nativo. O Node.js é usado nas ferramentas de desenvolvimento.
 
-`npm run build` gera `Wizard_Crawler_v030.html` na pasta acima do projeto. O arquivo reúne o jogo e os áudios em um único HTML que funciona offline.
+`npm run build` gera `Wizard_Crawler_v031.html` na pasta acima do projeto. O arquivo reúne o jogo e os áudios em um único HTML que funciona offline.
 
 ## Testes
 
@@ -20,12 +20,18 @@ Jogue no [GitHub Pages](https://koalapenas.github.io/Wizard-Crawler/) ou abra `i
 - `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/hand-controls.js` gerencia o arraste, `js/motion.js` anima a arena e `js/audio.js` reproduz os arquivos de `audios/`. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
 - Tesla começa disponível. As vitórias desbloqueiam Hefesto e Netuno em ordem. Cada mapa novo tem 20 andares incluindo o boss, com ao menos um descanso e um tesouro em cada rota e uma rota sem elite. O navegador salva o andamento da expedição.
 
+## Atualização 0.3.1
+
+- Escolha de escola e arena mais compactas, com retratos de combate mais destacados.
+- Loja e tesouro em duas fileiras de cinco cartas, com relevo, balanço, inclinação e brilho. O botão de detalhes de cada oferta abre a descrição inteira. Oficina e Caldeirão usam o mesmo balão do glossário.
+- A compra na loja tem seu próprio som. A entrada e a compra de cartas no combate usam som de manuseio, e os golpes que tiram Vida usam som de espada. Chama e Barreira conservam seus sons próprios.
+
 ## Atualização 0.3.0
 
 - Dez efeitos sonoros da pasta `audios/`, som discreto nos botões e controles de silêncio e volume em Configurações. Animações completas por padrão, com metade do balanço da mão em repouso.
 - Expedições novas começam com cinco cartas. Tesla, Hefesto e Netuno têm 100, 90 e 80 de Vida máxima, respectivamente. Dano de cartas e poderes diretos de Netuno recebe 50% de bônus. Chama causa dois de dano por carga e perde uma carga no turno do afetado, salvo efeitos que preservem as cargas.
 - Loja e tesouro geram dez ofertas. O tesouro permite levar até duas cartas. Na loja, o Caldeirão retira uma carta do deck por 20 de ouro e mantém pelo menos uma carta. A recompensa de salas de combate dobra o valor anterior por inimigo normal ou elite derrotado.
-- Depois de loja, descanso ou tesouro, toda saída leva a um combate normal ou elite. A página ocupa a janela. Mão, ofertas e seleções usam páginas. Labirinto, Grimório, Deck e Regras têm rolagem interna.
+- Depois de loja, descanso ou tesouro, toda saída leva a um combate normal ou elite. A página ocupa a janela. A mão e as seleções de cartas usam páginas. Labirinto, Grimório, Deck e Regras têm rolagem interna.
 - Expedições já salvas preservam o mapa, o deck, a Vida máxima e as ofertas que já estavam abertas. Inicie uma nova expedição para jogar a versão com 20 andares e o novo baralho inicial.
 
 ## Decisões provisórias e limitações

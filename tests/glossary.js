@@ -77,3 +77,53 @@ test('Descrições das cartas e glossário por mouse, teclado e toque', async t 
     return bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight;
   }));
 });
+
+test('Dicas da Oficina e do Caldeirão preservam os controles da loja', async t => {
+  const openPage = await startGame(t);
+  const setupShop = (page, gold) => page.evaluate(balance => {
+    run = newRun('Tesla', 123);
+    run.gold = balance;
+    run.room = { type: 'loja', offers: offers(run, CONFIG.ofertas_loja, 'loja') };
+    screen = 'run';
+    render();
+  }, gold);
+  const page = await openPage(desktop);
+  await setupShop(page, 100);
+
+  const tooltip = page.getByRole('tooltip');
+  const dialog = page.getByRole('dialog');
+  const workshop = page.getByRole('button', { name: /Oficina/ });
+  const cauldron = page.getByRole('button', { name: /Caldeirão/ });
+
+  await workshop.hover();
+  assert(await tooltip.isVisible());
+  assert.equal(await tooltip.locator('strong').textContent(), 'Oficina');
+  assert.match(await tooltip.innerText(), /Aprimora uma carta por 50 ouro/);
+  await workshop.click();
+  assert(await dialog.getByRole('heading', { name: /Oficina/ }).isVisible());
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  await cauldron.focus();
+  assert(await tooltip.isVisible());
+  assert.equal(await tooltip.locator('strong').textContent(), 'Caldeirão');
+  assert.match(await tooltip.innerText(), /Remove uma carta.*resto da expedição por 20 ouro/);
+  await cauldron.press('Enter');
+  assert(await dialog.getByRole('heading', { name: /Caldeirão/ }).isVisible());
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  await page.evaluate(() => { run.gold = 0; render(); });
+  assert(await workshop.isDisabled());
+  assert(await cauldron.isDisabled());
+  await cauldron.hover();
+  assert.equal(await tooltip.locator('strong').textContent(), 'Caldeirão');
+  await workshop.focus();
+  assert.equal(await tooltip.locator('strong').textContent(), 'Oficina');
+  await workshop.press('Enter');
+  assert.equal(await dialog.count(), 0);
+
+  const touchPage = await openPage(mobile);
+  await setupShop(touchPage, 0);
+  await touchPage.getByRole('button', { name: /Caldeirão/ }).tap({ force: true });
+  assert.match(await touchPage.getByRole('tooltip').innerText(), /20 ouro/);
+  assert.equal(await touchPage.getByRole('dialog').count(), 0);
+});
