@@ -149,9 +149,3 @@
 .reduced .combat-impact {
   display: none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .combat-impact {
-    display: none;
-  }
-}

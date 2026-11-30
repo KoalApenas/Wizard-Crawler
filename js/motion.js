@@ -1,4 +1,32 @@
 /* Presentation only. Animation never reads or advances the run seed. */
+const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionModes = {
+  system: 'Seguir o sistema',
+  full: 'Completas',
+  reduced: 'Reduzidas',
+};
+
+function reducedMotion() {
+  return (
+    profile.motionMode === 'reduced' ||
+    (profile.motionMode === 'system' && systemMotion.matches)
+  );
+}
+
+function syncMotionPreference() {
+  const reduced = reducedMotion();
+  document.body.classList.toggle('reduced', reduced);
+  const status = document.getElementById('motion-status');
+  if (!status) return;
+
+  const current = reduced ? 'Animações reduzidas' : 'Animações completas';
+  if (profile.motionMode !== 'system') {
+    status.textContent = `${current} por escolha no jogo.`;
+  } else {
+    status.textContent = `${current} conforme a preferência do sistema.`;
+  }
+}
+
 function drawArenaArchitecture(context, width, height) {
   const gradient = context.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, '#111c2e');
@@ -74,7 +102,6 @@ function startArenaMotion(canvas, color) {
     context.globalAlpha = 1;
   }
 
-  const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame = null;
   let lastDraw = -Infinity;
   function update(timestamp) {

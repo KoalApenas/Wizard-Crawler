@@ -35,6 +35,8 @@
 }
 
 .hand > .card {
+  --idle-rise: -13px;
+  --idle-swing: 2.4deg;
   flex-basis: 176px;
   width: 176px;
   min-height: 228px;
@@ -193,35 +195,39 @@
 
 .hand > .card:nth-child(5n + 2) {
   --rest-lean: -1deg;
-  --idle-delay: -1.2s;
+  --idle-delay: -0.8s;
 }
 
 .hand > .card:nth-child(5n + 3) {
-  --idle-delay: -2.3s;
+  --idle-delay: -1.6s;
 }
 
 .hand > .card:nth-child(5n + 4) {
   --rest-lean: 1deg;
-  --idle-delay: -3.5s;
+  --idle-delay: -2.4s;
 }
 
 .hand > .card:nth-child(5n) {
   --rest-lean: 2deg;
-  --idle-delay: -4.3s;
+  --idle-delay: -3.2s;
 }
 
-.hand > .card:not(
+.battle:not(.is-resolving) .hand > .card:not(
   .selected,
   :focus-visible,
   .is-tilting,
   .is-drag-source,
   .card-playing,
   .card-discarding,
-  .card-drawn,
-  [aria-disabled='true']
+  .card-drawn
 ) .card-face {
   --face-lean: var(--rest-lean, 0deg);
-  animation: hand-levitate 5.1s ease-in-out var(--idle-delay, 0s) infinite;
+  animation: hand-levitate 4s ease-in-out var(--idle-delay, 0s) infinite;
+}
+
+.hand > .card[aria-disabled='true'] {
+  --idle-rise: -8px;
+  --idle-swing: 1.25deg;
 }
 
 .hand > .card:is(.selected, :focus-visible, .is-tilting):not([aria-disabled='true']) {
@@ -332,10 +338,12 @@
 
 @keyframes hand-levitate {
   0%, 100% {
-    translate: 0 1px;
+    translate: 0 2px;
+    rotate: calc(0deg - var(--idle-swing));
   }
   50% {
-    translate: 0 -5px;
+    translate: 0 var(--idle-rise);
+    rotate: var(--idle-swing);
   }
 }
 
@@ -359,6 +367,8 @@
   }
 
   .hand > .card {
+    --idle-rise: -10px;
+    --idle-swing: 1.6deg;
     flex-basis: 150px;
     width: 150px;
   }
@@ -383,13 +393,4 @@
   transform: none !important;
   animation: none !important;
   transition: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :is(.hand, .hand-card-ghost) .card-face,
-  :is(.hand, .hand-card-ghost) .card-face::after {
-    transform: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
 }

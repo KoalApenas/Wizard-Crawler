@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { startGame, desktop, mobile, screenshot, centerOf, grabCard, dragCard } = require('./browser-fixture.js');
+const { startGame, desktop, mobile, screenshot, enterFirstBattle, centerOf, grabCard, dragCard } = require('./browser-fixture.js');
 
 function waitForPreview(page, total) {
   return page.waitForFunction(total => {
@@ -36,7 +36,6 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
   const openPage = await startGame(t);
   const page = await openPage({ ...desktop, reducedMotion: 'no-preference' });
   await page.evaluate(() => {
-    profile.reduced = false;
     profile.mute = true;
     run = newRun('Tesla', 123);
     screen = 'run';
@@ -173,7 +172,7 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
   await drawnCards.first().waitFor({ state: 'detached' });
 
   await page.evaluate(() => {
-    profile.reduced = true;
+    profile.motionMode = 'reduced';
     render();
   });
   assert(await page.locator('body').evaluate(el => el.classList.contains('reduced')));
@@ -219,6 +218,124 @@ test('Arraste, cancelamento, inclinação, ambiente, prévia, impacto e teclado'
   const touchCard = touchPage.locator('.hand .card').first();
   await touchCard.tap();
   assert.equal(await touchCard.evaluate(el => el.classList.contains('is-tilting')), false);
+});
+
+test('Movimento completo sobrepõe a redução do sistema e persiste após recarga', async t => {
+  const openPage = await startGame(t);
+  const page = await openPage({ ...desktop, reducedMotion: 'reduce' });
+  await enterFirstBattle(page);
+  await page.evaluate(() => {
+    const battle = run.room.battle;
+    battle.energy = 1;
+    battle.hand = [inst(run, 0), inst(run, 1)];
+    render();
+  });
+  const setting = page.getByRole('button', { name: 'Configurações' });
+  const close = page.getByRole('button', { name: 'Fechar' });
+  const mode = page.locator('#motion-mode');
+  const status = page.locator('#motion-status');
+  const cards = page.locator('.hand .card');
+  const playable = cards.first();
+  const disabled = cards.last();
+  const arena = page.locator('#arenaCanvas');
+  const systemReduces = () => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const handAnimations = () => cards.evaluateAll(buttons => buttons.map(button => {
+    const face = button.querySelector('.card-face');
+    return getComputedStyle(face).animationName;
+  }));
+  const waitForReduction = reduced => page.waitForFunction(reduced => {
+    return document.body.classList.contains('reduced') === reduced;
+  }, reduced);
+
+  assert.equal(await playable.getAttribute('aria-disabled'), null);
+  assert.equal(await disabled.getAttribute('aria-disabled'), 'true');
+  assert.equal(await systemReduces(), true);
+  await setting.click();
+  assert.equal(await mode.inputValue(), 'system');
+  assert.match(await status.innerText(), /reduzid/i);
+  await close.click();
+  await waitForReduction(true);
+  assert.deepEqual(await handAnimations(), ['none', 'none']);
+  assert.equal(await canvasChanges(arena), false);
+  await playable.hover({ position: { x: 24, y: 30 } });
+  assert.equal(await playable.evaluate(card => card.classList.contains('is-tilting')), false);
+
+  await setting.click();
+  await mode.selectOption('full');
+  assert.match(await status.innerText(), /complet/i);
+  await close.click();
+  assert.equal(await systemReduces(), true);
+  await waitForReduction(false);
+  assert.deepEqual(await handAnimations(), ['hand-levitate', 'hand-levitate']);
+  const handMoves = await cards.evaluateAll(async buttons => {
+    const faces = buttons.map(button => button.querySelector('.card-face'));
+    const before = faces.map(face => getComputedStyle(face).translate);
+    for (let frame = 0; frame < 12; frame++) await new Promise(requestAnimationFrame);
+    return faces.map((face, index) => getComputedStyle(face).translate !== before[index]);
+  });
+  assert.deepEqual(handMoves, [true, true]);
+  assert.equal(await canvasChanges(arena), true);
+  await playable.hover({ position: { x: 24, y: 30 } });
+  await page.waitForFunction(() => {
+    const card = document.querySelector('.hand .card');
+    const transform = getComputedStyle(card.querySelector('.card-face')).transform;
+    return card.classList.contains('is-tilting') && transform.startsWith('matrix3d(');
+  });
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Continuar expedição' }).click();
+  await waitForReduction(false);
+  assert.deepEqual(await handAnimations(), ['hand-levitate', 'hand-levitate']);
+  await setting.click();
+  assert.equal(await mode.inputValue(), 'full');
+  assert.match(await status.innerText(), /complet/i);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mode.selectOption('reduced');
+  assert.match(await status.innerText(), /reduzid/i);
+  await close.click();
+  await waitForReduction(true);
+  assert.deepEqual(await handAnimations(), ['none', 'none']);
+  assert.equal(await canvasChanges(arena), false);
+
+  await setting.click();
+  await mode.selectOption('system');
+  assert.match(await status.innerText(), /complet/i);
+  await close.click();
+  await waitForReduction(false);
+  assert.equal(await canvasChanges(arena), true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await waitForReduction(true);
+  assert.deepEqual(await handAnimations(), ['none', 'none']);
+  assert.equal(await canvasChanges(arena), false);
+});
+
+test('Preferências antigas migram sem descartar o progresso do perfil', async t => {
+  const openPage = await startGame(t);
+  const examples = [
+    { legacy: false, media: 'reduce', current: 'system' },
+    { legacy: true, media: 'no-preference', current: 'reduced' }
+  ];
+  for (const { legacy, media, current } of examples) {
+    const page = await openPage({ ...desktop, reducedMotion: media });
+    await page.evaluate(reduced => {
+      localStorage.setItem('wizard-crawler-v1', JSON.stringify({
+        profile: { unlocked: 2, wins: 2, losses: 1, reduced, mute: true },
+        run: null
+      }));
+    }, legacy);
+    await page.reload();
+    const settings = page.getByRole('button', { name: 'Configurações' });
+    await settings.click();
+    assert.equal(await page.locator('#motion-mode').inputValue(), current);
+    assert.match(await page.locator('#motion-status').innerText(), /reduzid/i);
+    const settingsText = await page.locator('#modal-content').innerText();
+    assert.match(settingsText, /2\/3 escolas/);
+    assert.match(settingsText, /2 vitórias/);
+    assert.match(settingsText, /1 derrota/);
+    assert(await page.locator('body').evaluate(body => body.classList.contains('reduced')));
+    await page.close();
+  }
 });
 
 test('Feedback de Poder e Barreira do jogador, Chama e bloqueio de dano', async t => {

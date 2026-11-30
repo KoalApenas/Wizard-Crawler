@@ -32,7 +32,7 @@ Abra `index.html` no navegador. Para manter o progresso entre sessões, use `npm
 - As cartas jogáveis são blocos com relevo, movimento de repouso, inclinação 3D e brilho holográfico que segue o mouse. Uma carta agarrada acompanha o ponteiro e volta à mão se for solta fora de um alvo válido.
 - Arraste ataques e cartas com alvo até um inimigo vivo, mesmo quando há um só. Ataques em área e aleatórios conservam seu efeito ao serem soltos sobre qualquer inimigo vivo. Solte as outras cartas sobre seu mago. No toque, deslize para o lado para percorrer a mão. Para jogar por teclado, escolha a carta com Enter ou 1–9/0 e confirme um eventual alvo com Enter.
 - Dano, Barreira, cura, poderes e estados recebem efeitos próprios no mago ou inimigo afetado. A arena tem partículas e luz em movimento no Canvas 2D com `requestAnimationFrame`. O ícone do menu, os retratos e as rotas disponíveis têm animações discretas.
-- A opção **Reduzir animações** e a preferência do sistema desativam o movimento. Vida, estados e registro do combate continuam visíveis.
+- Em **Configurações → Animações**, **Seguir o sistema** usa a preferência do navegador, **Completas** ativa o balanço e os efeitos, e **Reduzidas** limita o movimento. Vida, estados, arraste e registro do combate continuam disponíveis em todos os modos.
 - Referências de movimento [balatro-cards-effect-css](https://github.com/suniimartens/balatro-cards-effect-css) e [Balatro Feel](https://github.com/mixandjam/balatro-feel).
 
 ## Atualização 0.2

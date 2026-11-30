@@ -736,7 +736,9 @@ dialog::backdrop {
   display: block;
   font-size: 24px;
 }
-.reduced * {
+.reduced *,
+.reduced *::before,
+.reduced *::after {
   transition: none !important;
   animation: none !important;
 }
@@ -846,12 +848,6 @@ dialog::backdrop {
   .status svg {
     width: 15px;
     height: 15px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
   }
 }
 .hero,
@@ -1278,20 +1274,8 @@ dialog::backdrop {
 .reduced .card:after {
   display: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .card:hover,
-  .card:focus-visible,
-  .card.selected {
-    transform: none !important;
-  }
-  .card:after {
-    display: none;
-  }
-  .hand .card.card-playing,
-  .hand .card.card-discarding,
-  .hand .card.card-drawn {
-    animation: none !important;
-  }
+.reduced .hand .card:is(.card-playing, .card-discarding, .card-drawn) {
+  animation: none !important;
 }
 @media (max-width: 700px) {
   .hand {

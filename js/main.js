@@ -4,12 +4,24 @@ const app = document.getElementById('app'),
   modal = document.getElementById('modal'),
   modalContent = document.getElementById('modal-content');
 const STORE = 'wizard-crawler-v1';
-let profile = { unlocked: 1, wins: 0, losses: 0, reduced: false, mute: true };
+let profile = {
+  unlocked: 1,
+  wins: 0,
+  losses: 0,
+  motionMode: 'system',
+  mute: true,
+};
 let run = null;
 try {
   let d = JSON.parse(localStorage.getItem(STORE));
   if (d) {
-    profile = { ...profile, ...d.profile };
+    const { reduced, motionMode, ...savedProfile } = d.profile ?? {};
+    profile = { ...profile, ...savedProfile };
+    profile.motionMode = Object.hasOwn(motionModes, motionMode)
+      ? motionMode
+      : reduced === true
+        ? 'reduced'
+        : 'system';
     run = d.run;
   }
 } catch (e) {}
@@ -139,7 +151,7 @@ function render() {
   handControls.reset();
   stopArenaMotion();
   hideKeyword();
-  document.body.classList.toggle('reduced', profile.reduced);
+  syncMotionPreference();
   document.documentElement.style.setProperty(
     '--accent',
     run && screen === 'run' ? WIZARDS[run.mage].color : '#19B7D4'
@@ -401,18 +413,31 @@ function help() {
   );
 }
 function settings() {
+  const options = Object.entries(motionModes)
+    .map(
+      ([value, label]) =>
+        `<option value="${value}" ${value === profile.motionMode ? 'selected' : ''}>${label}</option>`
+    )
+    .join('');
   openModal(
-    `<div class="sectionhead"><h3>Configurações</h3>${btn('Fechar', 'close')}</div><p><label><input type="checkbox" id="reduced" ${profile.reduced ? 'checked' : ''}> Reduzir animações</label></p><p><label><input type="checkbox" id="mute" ${profile.mute ? 'checked' : ''}> Silenciar áudio</label> (efeitos sonoros simples)</p><p>Progresso local: ${profile.unlocked}/3 escolas; ${profile.wins} vitórias; ${profile.losses} derrotas.</p>${btn('Reiniciar todo o progresso', 'reset')}`
+    `<div class="sectionhead"><h3>Configurações</h3>${btn('Fechar', 'close')}</div>
+    <p><label for="motion-mode">Animações</label> <select id="motion-mode" aria-describedby="motion-status">${options}</select></p>
+    <p id="motion-status" class="muted" aria-live="polite"></p>
+    <p><label><input type="checkbox" id="mute" ${profile.mute ? 'checked' : ''}> Silenciar áudio</label> (efeitos sonoros simples)</p>
+    <p>Progresso local: ${profile.unlocked}/3 escolas; ${profile.wins} vitórias; ${profile.losses} derrotas.</p>${btn('Reiniciar todo o progresso', 'reset')}`
   );
-  modalContent.querySelectorAll('input').forEach(
-    (e) =>
-      (e.onchange = () => {
-        profile.reduced = document.getElementById('reduced').checked;
-        profile.mute = document.getElementById('mute').checked;
-        save();
-        render();
-      })
-  );
+  syncMotionPreference();
+  modalContent
+    .querySelector('#motion-mode')
+    .addEventListener('change', (event) => {
+      profile.motionMode = event.target.value;
+      save();
+      render();
+    });
+  modalContent.querySelector('#mute').addEventListener('change', (event) => {
+    profile.mute = event.target.checked;
+    save();
+  });
 }
 function beep() {
   if (profile.mute) return;
@@ -652,7 +677,7 @@ async function dispatch(a, v, keyboard = false) {
           unlocked: 1,
           wins: 0,
           losses: 0,
-          reduced: profile.reduced,
+          motionMode: profile.motionMode,
           mute: profile.mute,
         };
         run = null;
@@ -720,4 +745,5 @@ const handControls = installHandControls(app, {
   onTarget: setPreviewTarget,
   onDrop: playDroppedCard,
 });
+systemMotion.addEventListener('change', syncMotionPreference);
 render();

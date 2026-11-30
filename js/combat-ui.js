@@ -119,6 +119,7 @@ document.addEventListener('focusin', (e) => {
 function lockCombatUI() {
   previewRevision++;
   hideKeyword();
+  app.querySelector('.battle')?.classList.add('is-resolving');
   app.querySelectorAll('.hand .card,.arena .enemy').forEach((el) => {
     el.setAttribute('aria-disabled', 'true');
     el.classList.remove('selected');
@@ -131,9 +132,6 @@ function lockCombatUI() {
   if (label)
     label.textContent = 'Ação em andamento · aguarde a sequência de combate.';
 }
-const reducedMotion = () =>
-  profile.reduced ||
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pause = (ms) =>
   reducedMotion()
     ? Promise.resolve()
