@@ -1,0 +1,1655 @@
+{
+  "projeto": {
+    "nome": "Wizard Crawler",
+    "versao": "0.1",
+    "idioma": "pt-BR",
+    "genero": "Roguelike deckbuilder 2D por turnos",
+    "plataforma": "Web, navegador desktop e mobile",
+    "inspiracao": "Slay the Spire, sem copiar identidade visual ou assets"
+  },
+  "missao": "Atue como desenvolvedor de jogos web, game designer e diretor de arte. Construa o jogo completo, funcional e executável, não apenas um mockup, plano ou demonstração. Use as regras e o catálogo integral deste JSON como fonte de verdade. Entregue arquivos reais, teste o fluxo completo e documente limitações.",
+  "prioridades": {
+    "obrigatorias": [
+      "HTML5, CSS3 e JavaScript ES6+ como base efetiva do jogo.",
+      "Proibido usar emojis em qualquer tela, carta, botão, tooltip, mensagem ou elemento visual. Use ícones reais via plugin Supericons para toda representação iconográfica.",
+      "Use o plugin Higgsfield para toda a direção visual e criação de design do jogo, incluindo telas, personagens, cartas, inimigos, cenários, efeitos e identidade visual. Supericons é a fonte dos ícones funcionais.",
+      "Preservar regras confirmadas, nomes, custos e efeitos das 126 cartas e seus aprimoramentos.",
+      "Não alegar uso de plugins sem execução real; se indisponíveis, informar o bloqueio e não substituir silenciosamente por emojis ou outra biblioteca de ícones."
+    ],
+    "flexiveis": "Priorize as tecnologias aprendidas no curso. Pode usar tecnologias adicionais quando necessário, sem obrigação de empregar todos os tópicos do curso. Justifique dependências extras. Parâmetros marcados como proposta são defaults configuráveis para o protótipo, não regras definitivamente aprovadas."
+  },
+  "tecnologias": {
+    "base": [
+      "HTML5 semântico, canvas, scripts modulares, formulários",
+      "CSS3: Box Model, box-sizing, Flexbox, linear-gradient, transições, :hover e responsividade",
+      "JavaScript ES6+: DOM, getElementById, addEventListener, arrays, objetos literais, eventos submit e preventDefault",
+      "Canvas 2D: getContext, fillRect, clearRect, arc, beginPath, moveTo, lineTo, stroke, fill, fillText, save, restore, scale, drawImage",
+      "POO com funções construtoras e prototype; módulos reutilizáveis",
+      "Game loop com requestAnimationFrame, atualizar() e desenhar() separados",
+      "Carregamento assíncrono de imagens: new Image(), onload, complete",
+      "Spritesheets com drawImage de 9 parâmetros e animação quadro a quadro",
+      "Teclado: keydown, keyup, ações únicas e contínuas",
+      "VS Code e ferramentas de depuração do navegador"
+    ],
+    "aplicar_se_pertinente": [
+      "AABB e múltiplas hitboxes para interações espaciais, não para decidir dano de cartas",
+      "Scrolling de fundo e emenda de duas imagens para efeitos de cenário",
+      "Projéteis e limites com Math.min/Math.max para animações, sem transformar o jogo em shooter",
+      "LibreSprite, PixlrArt e The Spriters Resource como referências de técnicas do curso; não reutilizar assets protegidos sem licença"
+    ],
+    "extras_permitidos": [
+      "CSS Grid",
+      "localStorage com versionamento",
+      "ES modules",
+      "Web Audio API",
+      "SVG para linhas do mapa e ícones obtidos via Supericons",
+      "Ferramentas de teste e servidor estático local, se úteis"
+    ],
+    "preferencia": "Vanilla JS, sem framework pesado por padrão. Canvas para arena, sprites e efeitos; DOM/CSS para cartas, menus, mapa e controles acessíveis. Não exigir backend para jogar."
+  },
+  "direcao_artistica": {
+    "plugin_design": "Higgsfield",
+    "plugin_icones": "Supericons",
+    "workflow": [
+      "Usar Higgsfield para definir art bible, paletas, layout, referências de telas e produzir assets originais coerentes. Exportar recursos utilizáveis no jogo; implementar interfaces reais em HTML/CSS/JS, não apenas screenshots.",
+      "Usar Supericons para selecionar uma família consistente de ícones de vida, ouro, elixir, ataque, defesa, estados, raridades, salas, loja, descanso, tesouro, elite, boss, navegação e configurações. Obter SVGs reais e salvar localmente quando a licença permitir.",
+      "Manter um manifesto com origem, licença, caminho e uso de cada asset. Não inventar URLs ou resultados de plugins."
+    ],
+    "estilo": "Fantasia arcana sombria, grimório premium, interface de jogo legível, molduras rúnicas discretas e efeitos elementais distintos. Arte 2D original; sem emojis. Ícones funcionais não devem ser substituídos por ilustrações ou caracteres Unicode pictográficos.",
+    "paletas": {
+      "geral": [
+        "#172038",
+        "#A68B55"
+      ],
+      "Tesla": [
+        "#111C2E",
+        "#19B7D4"
+      ],
+      "Hefesto": [
+        "#2A1C16",
+        "#D78B3E"
+      ],
+      "Netuno": [
+        "#102C38",
+        "#4FBAB5"
+      ]
+    },
+    "tipografia": "DejaVu Sans e Bold como referência do grimório; fontes web legíveis e licenciadas, títulos temáticos opcionais.",
+    "telas": [
+      "Menu principal",
+      "Seleção de mago e desbloqueios",
+      "Mapa ramificado",
+      "Arena de combate",
+      "Tesouro",
+      "Loja",
+      "Descanso",
+      "Grimório de cartas e deck",
+      "Vitória",
+      "Derrota",
+      "Configurações e tutorial"
+    ],
+    "arena": "Mago à esquerda, até três inimigos à direita, intenções acima, vida e estados próximos às entidades, mão na parte inferior, Elixir e pilhas visíveis. Feedback de alvo, carta indisponível, dano, bloqueio, cura e morte. Animações não podem alterar a ordem lógica dos turnos.",
+    "acessibilidade": "Contraste adequado, texto junto aos ícones ou tooltip, navegação por teclado, foco visível, suporte a toque, opção de reduzir animações e silenciar áudio."
+  },
+  "regras_confirmadas": {
+    "magos": [
+      "Tesla inicialmente disponível",
+      "Hefesto desbloqueado ao vencer com Tesla",
+      "Netuno desbloqueado ao vencer com Hefesto"
+    ],
+    "run": "Escolher um dos três nós iniciais; depois somente saída conectada ao nó resolvido. Sem retrocesso ou salto. Boss solo final; derrota encerra a run e exige reinício.",
+    "salas": {
+      "combate": "1 a 3 inimigos, recompensa em ouro",
+      "elite": "miniboss solo, mais ouro",
+      "tesouro": "3 cartas distintas do mago, escolher uma",
+      "descanso": "cura integral",
+      "loja": "6 ofertas do mago, duplicatas permitidas, comprar enquanto houver ouro",
+      "boss": "solo, vitória encerra run"
+    },
+    "elixir": "Redefinir exatamente para 3 no início de cada turno do mago, independentemente do saldo anterior.",
+    "intencoes": "Mostrar ação futura e dano previsto de cada inimigo antes de agir.",
+    "estados": {
+      "forca": "Cada stack soma 1 de dano por golpe de Ataque.",
+      "espinhos": "Reflete dano igual aos stacks quando atacado.",
+      "barreira": "Absorve dano antes da Vida.",
+      "chama": "Dano no início do turno do portador: x*(x+1)/2; perde 1 stack ao fim do turno, sem dupla redução.",
+      "vulneravel": "Recebe 50% mais dano de Ataques; stacks são duração.",
+      "fraqueza": "Causa 25% menos dano de Ataques."
+    },
+    "decaimento": "Estados temporários perdem 1 stack ao fim do turno do portador; respeitar exceções explícitas de cartas. A duração especial de Barreira é proposta de integração."
+  },
+  "defaults_provisorios": {
+    "magos": {
+      "Tesla": {
+        "vida": 90,
+        "deck": {
+          "Descarga Básica": 8,
+          "Pulso de Ruptura": 2
+        }
+      },
+      "Hefesto": {
+        "vida": 80,
+        "deck": {
+          "Faísca Bruta": 5,
+          "Brasa Viva": 5
+        }
+      },
+      "Netuno": {
+        "vida": 75,
+        "deck": {
+          "Guarda de Maré": 5,
+          "Tridente de Correnteza": 5
+        }
+      }
+    },
+    "compra_por_turno": 5,
+    "limite_mao": 10,
+    "ouro_inicial": 0,
+    "ouro_combate": [
+      20,
+      30
+    ],
+    "ouro_elite": [
+      45,
+      60
+    ],
+    "precos": {
+      "comum": 40,
+      "incomum": 65,
+      "rara": 100,
+      "aprimoramento": 50
+    },
+    "pesos_loja": [
+      60,
+      30,
+      10
+    ],
+    "pesos_tesouro": [
+      65,
+      28,
+      7
+    ],
+    "ordem_pesos": [
+      "comum",
+      "incomum",
+      "rara"
+    ],
+    "mapa": {
+      "camadas_antes_boss": 12,
+      "nos_por_camada": [
+        2,
+        4
+      ],
+      "primeira_camada": 3,
+      "pesos": {
+        "combate": 60,
+        "tesouro": 12,
+        "descanso": 10,
+        "elite": 10,
+        "loja": 8
+      }
+    },
+    "observacao": "Todos os valores desta seção são propostas do grimório. Centralizar em configuração editável."
+  },
+  "catalogo": {
+    "total": 126,
+    "por_mago": 42,
+    "raridades_por_mago": {
+      "inicial": 2,
+      "comum": 14,
+      "incomum": 19,
+      "rara": 7
+    },
+    "instrucao": "Implementar cada modelo com efeitos executáveis e versão aprimorada, não somente descrição. Tesla usa números entre parênteses para aprimoramento, sem dobrar dano novamente. Em efeitos aprimorados parciais, preservar as demais cláusulas. IDs de instância distintos do ID de modelo. Não balancear silenciosamente.",
+    "cartas": [
+      {
+        "id": "tesla_descarga_basica",
+        "mago": "Tesla",
+        "nome": "Descarga Básica",
+        "raridade": "inicial",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 14,
+        "efeito_e_aprimoramento": "Causa 12 (18) de dano a um inimigo."
+      },
+      {
+        "id": "tesla_pulso_de_ruptura",
+        "mago": "Tesla",
+        "nome": "Pulso de Ruptura",
+        "raridade": "inicial",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 14,
+        "efeito_e_aprimoramento": "Causa 16 (20) de dano e aplica 2 (3) turnos de Vulnerável ao alvo."
+      },
+      {
+        "id": "tesla_descarga_crescente",
+        "mago": "Tesla",
+        "nome": "Descarga Crescente",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa 12 (16) de dano. Cria uma cópia desta carta no descarte."
+      },
+      {
+        "id": "tesla_colapso_de_bobina",
+        "mago": "Tesla",
+        "nome": "Colapso de Bobina",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa dano igual a 2 vezes sua Barreira atual. (A carta não concede Barreira.)"
+      },
+      {
+        "id": "tesla_ruptura_de_circuito",
+        "mago": "Tesla",
+        "nome": "Ruptura de Circuito",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Só pode ser usada se todas as cartas na sua mão forem Ataques. Causa 28 (36) de dano."
+      },
+      {
+        "id": "tesla_arco_voltaico",
+        "mago": "Tesla",
+        "nome": "Arco Voltaico",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa 16 (22) de dano a todos os inimigos."
+      },
+      {
+        "id": "tesla_vetor_de_retorno",
+        "mago": "Tesla",
+        "nome": "Vetor de Retorno",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa 18 (24) de dano. Coloca uma carta do seu descarte no topo do baralho de compra."
+      },
+      {
+        "id": "tesla_lamina_de_plasma",
+        "mago": "Tesla",
+        "nome": "Lâmina de Plasma",
+        "raridade": "comum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa 28 de dano + 6x sua Força ( 10x a Força na versão aprimorada)."
+      },
+      {
+        "id": "tesla_descarga_perfeita",
+        "mago": "Tesla",
+        "nome": "Descarga Perfeita",
+        "raridade": "comum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa 12 de dano e mais 4 (6) para cada carta do seu baralho, mão e descarte que contenha “Descarga” no nome."
+      },
+      {
+        "id": "tesla_golpe_de_pulso",
+        "mago": "Tesla",
+        "nome": "Golpe de Pulso",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 15,
+        "efeito_e_aprimoramento": "Causa 18 (20) de dano. Compra 1 (2) carta(s)."
+      },
+      {
+        "id": "tesla_bumerangue_de_raios",
+        "mago": "Tesla",
+        "nome": "Bumerangue de Raios",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 16,
+        "efeito_e_aprimoramento": "Causa 6 de dano a um inimigo aleatório 3 (4) vezes."
+      },
+      {
+        "id": "tesla_trovao_marcado",
+        "mago": "Tesla",
+        "nome": "Trovão Marcado",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 16,
+        "efeito_e_aprimoramento": "Causa 8 (14) de dano a todos os inimigos e aplica 1 turno de Vulnerável a cada um."
+      },
+      {
+        "id": "tesla_pulso_duplo",
+        "mago": "Tesla",
+        "nome": "Pulso Duplo",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 16,
+        "efeito_e_aprimoramento": "Causa 10 (14) de dano duas vezes."
+      },
+      {
+        "id": "tesla_sobrecarga_muscular",
+        "mago": "Tesla",
+        "nome": "Sobrecarga Muscular",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 16,
+        "efeito_e_aprimoramento": "Recebe 2 (4) de Força. No fim do turno, perde a mesma quantidade de Força."
+      },
+      {
+        "id": "tesla_descontrole_automatico",
+        "mago": "Tesla",
+        "nome": "Descontrole Automático",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 16,
+        "efeito_e_aprimoramento": "Joga a carta do topo do seu baralho de compra e a Exaure."
+      },
+      {
+        "id": "tesla_grito_de_frequencia",
+        "mago": "Tesla",
+        "nome": "Grito de Frequência",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 16,
+        "efeito_e_aprimoramento": "Compra 1 (2) carta(s), depois coloca uma carta da sua mão no topo do baralho de compra. Exaure."
+      },
+      {
+        "id": "tesla_cobranca_de_alta_tensao",
+        "mago": "Tesla",
+        "nome": "Cobrança de Alta Tensão",
+        "raridade": "incomum",
+        "custo": 4,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Custa 1 Elixir a menos para cada vez que você perder Vida durante o combate. Causa 36 (44) de dano."
+      },
+      {
+        "id": "tesla_explosao_condensada",
+        "mago": "Tesla",
+        "nome": "Explosão Condensada",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Etérea: se permanecer na mão até o fim do turno, é Exaurida. Causa 40 (56) de dano."
+      },
+      {
+        "id": "tesla_chute_de_retorno",
+        "mago": "Tesla",
+        "nome": "Chute de Retorno",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Causa 10 (16) de dano. Se o alvo estiver Vulnerável, recebe 1 Elixir e compra 1 carta."
+      },
+      {
+        "id": "tesla_pulso_hemodinamico",
+        "mago": "Tesla",
+        "nome": "Pulso Hemodinâmico",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Você perde 2 de Vida. Causa 30 (40) de dano."
+      },
+      {
+        "id": "tesla_rajada_de_microdescargas",
+        "mago": "Tesla",
+        "nome": "Rajada de Microdescargas",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Causa 4 de dano 4 (5) vezes. Exaure."
+      },
+      {
+        "id": "tesla_ressonancia_crescente",
+        "mago": "Tesla",
+        "nome": "Ressonância Crescente",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Causa 16 de dano. A cada uso nesta batalha, o dano desta carta aumenta em 10 (16)."
+      },
+      {
+        "id": "tesla_raio_incandescente",
+        "mago": "Tesla",
+        "nome": "Raio Incandescente",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Causa 24 de dano. Pode ser aprimorada sem limite: com 1 aprimoramento causa 32; com 2, 42; com 3, 54; com 4, 68; e assim por diante."
+      },
+      {
+        "id": "tesla_dissipacao_seletiva",
+        "mago": "Tesla",
+        "nome": "Dissipação Seletiva",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 17,
+        "efeito_e_aprimoramento": "Exaure todas as cartas que não sejam Ataques da sua mão. Causa 32 (44) de dano."
+      },
+      {
+        "id": "tesla_turbilhao_de_tesla",
+        "mago": "Tesla",
+        "nome": "Turbilhão de Tesla",
+        "raridade": "incomum",
+        "custo": "X",
+        "custo_aprimorado": "X",
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Causa 10 (16) de dano a todos os inimigos X vezes (X é todo o Elixir restante ao jogar a carta)."
+      },
+      {
+        "id": "tesla_drenagem_de_carga",
+        "mago": "Tesla",
+        "nome": "Drenagem de Carga",
+        "raridade": "incomum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Você perde 3 de Vida e recebe 2 (3) de Elixir."
+      },
+      {
+        "id": "tesla_pacto_de_combustao",
+        "mago": "Tesla",
+        "nome": "Pacto de Combustão",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Exaure 1 carta da sua mão e compra 2 (3) cartas."
+      },
+      {
+        "id": "tesla_desmagnetizar",
+        "mago": "Tesla",
+        "nome": "Desmagnetizar",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "O inimigo perde 2 (3) de Força. Exaure."
+      },
+      {
+        "id": "tesla_duplicador_de_arco",
+        "mago": "Tesla",
+        "nome": "Duplicador de Arco",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Cria 1 (2) cópia(s) de uma carta de Ataque ou Poder da sua mão."
+      },
+      {
+        "id": "tesla_lamina_de_ions",
+        "mago": "Tesla",
+        "nome": "Lâmina de Íons",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Adiciona um Ataque aleatório à sua mão. Ele custa 0 Elixir neste turno. Exaure."
+      },
+      {
+        "id": "tesla_alerta_vermelho",
+        "mago": "Tesla",
+        "nome": "Alerta Vermelho",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Recebe 2 de Elixir. Exaure."
+      },
+      {
+        "id": "tesla_leitura_de_frequencia",
+        "mago": "Tesla",
+        "nome": "Leitura de Frequência",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 18,
+        "efeito_e_aprimoramento": "Se o inimigo estiver prestes a atacar, recebe 3 (4) de Força."
+      },
+      {
+        "id": "tesla_reator_instavel",
+        "mago": "Tesla",
+        "nome": "Reator Instável",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 19,
+        "efeito_e_aprimoramento": "No fim do seu turno, você perde 1 de Vida e causa 10 (14) de dano a todos os inimigos."
+      },
+      {
+        "id": "tesla_nucleo_superaquecido",
+        "mago": "Tesla",
+        "nome": "Núcleo Superaquecido",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 19,
+        "efeito_e_aprimoramento": "Recebe 2 (3) de Força."
+      },
+      {
+        "id": "tesla_ressonancia_dolorosa",
+        "mago": "Tesla",
+        "nome": "Ressonância Dolorosa",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 19,
+        "efeito_e_aprimoramento": "Sempre que você perder Vida por causa de uma carta, recebe 1 (2) de Força."
+      },
+      {
+        "id": "tesla_martelo_eletromagnetico",
+        "mago": "Tesla",
+        "nome": "Martelo Eletromagnético",
+        "raridade": "rara",
+        "custo": 3,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "Causa 64 (84) de dano a um inimigo."
+      },
+      {
+        "id": "tesla_incinerador_de_arco",
+        "mago": "Tesla",
+        "nome": "Incinerador de Arco",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "Exaure todas as cartas da sua mão. Causa 14 (20) de dano para cada carta Exaurida. Exaure."
+      },
+      {
+        "id": "tesla_ceifador_de_plasma",
+        "mago": "Tesla",
+        "nome": "Ceifador de Plasma",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "Causa 8 (10) de dano a todos os inimigos. Recupera Vida igual ao dano não bloqueado causado. Exaure."
+      },
+      {
+        "id": "tesla_recondensar",
+        "mago": "Tesla",
+        "nome": "Recondensar",
+        "raridade": "rara",
+        "custo": 1,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "Coloca uma carta da sua pilha de Exaustão na sua mão. Exaure."
+      },
+      {
+        "id": "tesla_amplificacao_de_potencia",
+        "mago": "Tesla",
+        "nome": "Amplificação de Potência",
+        "raridade": "rara",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "Dobra sua Força atual. Exaure na versão normal; a versão aprimorada não Exaure."
+      },
+      {
+        "id": "tesla_sacrificio_de_energia",
+        "mago": "Tesla",
+        "nome": "Sacrifício de Energia",
+        "raridade": "rara",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "Você perde 6 de Vida, recebe 2 de Elixir e compra 3 (5) cartas. Exaure."
+      },
+      {
+        "id": "tesla_forma_de_tempestade",
+        "mago": "Tesla",
+        "nome": "Forma de Tempestade",
+        "raridade": "rara",
+        "custo": 3,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 20,
+        "efeito_e_aprimoramento": "No início de cada turno, recebe 2 (3) de Força."
+      },
+      {
+        "id": "hefesto_faisca_bruta",
+        "mago": "Hefesto",
+        "nome": "Faísca Bruta",
+        "raridade": "inicial",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 23,
+        "efeito": "Cause 3 de dano e aplique 1 de Chama ao inimigo.",
+        "aprimoramento": "Cause 4 de dano e aplique 2 de Chama."
+      },
+      {
+        "id": "hefesto_brasa_viva",
+        "mago": "Hefesto",
+        "nome": "Brasa Viva",
+        "raridade": "inicial",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 23,
+        "efeito": "Aplique 3 de Chama a um inimigo.",
+        "aprimoramento": "Aplique 4 de Chama."
+      },
+      {
+        "id": "hefesto_estalo_de_fornalha",
+        "mago": "Hefesto",
+        "nome": "Estalo de Fornalha",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 24,
+        "efeito": "Cause 3 de dano. Se o alvo já estiver com Chama, aplique 2 de Chama adicionais.",
+        "aprimoramento": "Cause 4 de dano e aplique 3 de Chama adicionais se o alvo já estiver em chamas."
+      },
+      {
+        "id": "hefesto_oleo_de_ignicao",
+        "mago": "Hefesto",
+        "nome": "Óleo de Ignição",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 24,
+        "efeito": "Aplique 5 de Chama a um inimigo.",
+        "aprimoramento": "Aplique 7 de Chama."
+      },
+      {
+        "id": "hefesto_fenda_escaldante",
+        "mago": "Hefesto",
+        "nome": "Fenda Escaldante",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 24,
+        "efeito": "Cause 5 de dano, aplique 1 turno de Vulnerável e 2 de Chama.",
+        "aprimoramento": "Cause 7 de dano, aplique 2 turnos de Vulnerável e 3 de Chama."
+      },
+      {
+        "id": "hefesto_fagulhas_em_cadeia",
+        "mago": "Hefesto",
+        "nome": "Fagulhas em Cadeia",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 24,
+        "efeito": "Aplique 2 de Chama a um inimigo aleatório 3 vezes. O alvo pode ser o mesmo em mais de uma aplicação.",
+        "aprimoramento": "Faça 4 aplicações de 2 de Chama."
+      },
+      {
+        "id": "hefesto_jato_de_ar_quente",
+        "mago": "Hefesto",
+        "nome": "Jato de Ar Quente",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 24,
+        "efeito": "Cause 5 de dano e compre 1 carta.",
+        "aprimoramento": "Cause 7 de dano e compre 1 carta."
+      },
+      {
+        "id": "hefesto_aco_incandescente",
+        "mago": "Hefesto",
+        "nome": "Aço Incandescente",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 24,
+        "efeito": "Ganhe 2 de Força pelo restante do combate.",
+        "aprimoramento": "Ganhe 3 de Força pelo restante do combate."
+      },
+      {
+        "id": "hefesto_estouro_de_fornalha",
+        "mago": "Hefesto",
+        "nome": "Estouro de Fornalha",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 25,
+        "efeito": "Cause 4 de dano a todos os inimigos e aplique 1 de Chama a cada um.",
+        "aprimoramento": "Cause 6 de dano a todos os inimigos e aplique 2 de Chama a cada um."
+      },
+      {
+        "id": "hefesto_gota_de_piche",
+        "mago": "Hefesto",
+        "nome": "Gota de Piche",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 25,
+        "efeito": "Aplique 4 de Chama. Se o alvo estiver Vulnerável, aplique 2 de Chama adicionais.",
+        "aprimoramento": "Aplique 5 de Chama e, se o alvo estiver Vulnerável, mais 3."
+      },
+      {
+        "id": "hefesto_vento_de_fornalha",
+        "mago": "Hefesto",
+        "nome": "Vento de Fornalha",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 25,
+        "efeito": "Compre 1 carta e descarte 1 carta.",
+        "aprimoramento": "Compre 2 cartas e descarte 1."
+      },
+      {
+        "id": "hefesto_brasas_recuperadas",
+        "mago": "Hefesto",
+        "nome": "Brasas Recuperadas",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 25,
+        "efeito": "Devolva uma carta da pilha de descarte à sua mão. Ela custa 0 Elixir neste turno. Exaure.",
+        "aprimoramento": "A carta devolvida custa 0 Elixir neste turno. Esta carta não exaure."
+      },
+      {
+        "id": "hefesto_temperatura_crescente",
+        "mago": "Hefesto",
+        "nome": "Temperatura Crescente",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 25,
+        "efeito": "Seus próximos 2 Ataques neste turno aplicam +1 de Chama ao alvo.",
+        "aprimoramento": "Afeta seus próximos 3 Ataques."
+      },
+      {
+        "id": "hefesto_carbonizar",
+        "mago": "Hefesto",
+        "nome": "Carbonizar",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 25,
+        "efeito": "Cause 5 de dano. Se o alvo já tiver Chama, cause 5 de dano adicional.",
+        "aprimoramento": "Cause 7 de dano e, se o alvo estiver em chamas, mais 7."
+      },
+      {
+        "id": "hefesto_chama_compartilhada",
+        "mago": "Hefesto",
+        "nome": "Chama Compartilhada",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 25,
+        "efeito": "Aplique 2 de Chama a todos os inimigos.",
+        "aprimoramento": "Aplique 3 de Chama a todos os inimigos."
+      },
+      {
+        "id": "hefesto_ignicao_precisa",
+        "mago": "Hefesto",
+        "nome": "Ignição Precisa",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 26,
+        "efeito": "Aplique 2 de Chama. Se o alvo não tinha Chama antes desta carta, aplique 2 adicionais.",
+        "aprimoramento": "Aplique 3 de Chama, ou 5 se o alvo ainda não estava em chamas."
+      },
+      {
+        "id": "hefesto_catalisador",
+        "mago": "Hefesto",
+        "nome": "Catalisador",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 27,
+        "efeito": "Dobre a quantidade atual de Chama do inimigo. Exaure.",
+        "aprimoramento": "Triplique a quantidade atual de Chama. Exaure."
+      },
+      {
+        "id": "hefesto_frasco_de_oleo_volatil",
+        "mago": "Hefesto",
+        "nome": "Frasco de Óleo Volátil",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 27,
+        "efeito": "Aplique 3 de Chama a um inimigo aleatório 3 vezes.",
+        "aprimoramento": "Faça 4 aplicações de 3 de Chama."
+      },
+      {
+        "id": "hefesto_fumaca_incandescente",
+        "mago": "Hefesto",
+        "nome": "Fumaça Incandescente",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 27,
+        "efeito": "No início de cada um dos seus turnos, aplique 2 de Chama a todos os inimigos.",
+        "aprimoramento": "Aplique 3 de Chama a todos os inimigos."
+      },
+      {
+        "id": "hefesto_fornalha_viva",
+        "mago": "Hefesto",
+        "nome": "Fornalha Viva",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 27,
+        "efeito": "Sempre que jogar uma carta de Poder, aplique 1 de Chama a todos os inimigos.",
+        "aprimoramento": "Aplique 2 de Chama a todos os inimigos."
+      },
+      {
+        "id": "hefesto_corrente_pirotecnica",
+        "mago": "Hefesto",
+        "nome": "Corrente Pirotécnica",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 27,
+        "efeito": "Cause 2 de dano para cada 5 cargas completas de Chama no alvo. Arredonde para baixo.",
+        "aprimoramento": "Cause 3 de dano para cada 5 cargas completas de Chama."
+      },
+      {
+        "id": "hefesto_pavio_longo",
+        "mago": "Hefesto",
+        "nome": "Pavio Longo",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 27,
+        "efeito": "Retém. Aplique 4 de Chama. Para cada turno em que esta carta permaneceu retida na mão, aplique +2 de Chama ao jogá-la.",
+        "aprimoramento": "Aplique 5 de Chama, mais 3 por turno em que permaneceu retida."
+      },
+      {
+        "id": "hefesto_calor_residual",
+        "mago": "Hefesto",
+        "nome": "Calor Residual",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 28,
+        "efeito": "No início do seu turno, aplique 1 de Chama ao inimigo que tiver a maior quantidade de Chama.",
+        "aprimoramento": "Aplique 2 de Chama ao inimigo com mais Chama."
+      },
+      {
+        "id": "hefesto_cinza_catalitica",
+        "mago": "Hefesto",
+        "nome": "Cinza Catalítica",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 28,
+        "efeito": "Sempre que você aplicar Chama a um inimigo que já estava em chamas, aplique +1 de Chama adicional. O bônus ocorre uma vez por carta.",
+        "aprimoramento": "O bônus passa a ser +2 de Chama por carta."
+      },
+      {
+        "id": "hefesto_manto_de_brasas",
+        "mago": "Hefesto",
+        "nome": "Manto de Brasas",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 28,
+        "efeito": "Ganhe 3 de Espinhos pelo restante do combate.",
+        "aprimoramento": "Ganhe 5 de Espinhos pelo restante do combate."
+      },
+      {
+        "id": "hefesto_acumulo_termico",
+        "mago": "Hefesto",
+        "nome": "Acúmulo Térmico",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 28,
+        "efeito": "Aplique Chama a um inimigo em quantidade igual ao número de cartas que você já jogou neste turno, incluindo esta.",
+        "aprimoramento": "Aplique o dobro desse número de cargas de Chama."
+      },
+      {
+        "id": "hefesto_caldeira_pressurizada",
+        "mago": "Hefesto",
+        "nome": "Caldeira Pressurizada",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 28,
+        "efeito": "Remova até 3 cargas de Chama do alvo. Cause 3 de dano por carga removida.",
+        "aprimoramento": "Remova até 4 cargas e cause 4 de dano por carga removida."
+      },
+      {
+        "id": "hefesto_propagacao",
+        "mago": "Hefesto",
+        "nome": "Propagação",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 28,
+        "efeito": "Aplique a todos os outros inimigos uma quantidade de Chama igual à metade da Chama do alvo, arredondada para cima. O alvo original mantém suas cargas.",
+        "aprimoramento": "Aplique a todos os outros inimigos uma quantidade de Chama igual à quantidade total do alvo."
+      },
+      {
+        "id": "hefesto_braseiro_errante",
+        "mago": "Hefesto",
+        "nome": "Braseiro Errante",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 29,
+        "efeito": "No fim do seu turno, aplique 2 de Chama ao inimigo com menos Chama. Se houver empate, escolha aleatoriamente entre eles.",
+        "aprimoramento": "Aplique 3 de Chama ao inimigo com menos Chama."
+      },
+      {
+        "id": "hefesto_forja_de_guerra",
+        "mago": "Hefesto",
+        "nome": "Forja de Guerra",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 29,
+        "efeito": "Ganhe 2 de Força pelo restante do combate. Exaure.",
+        "aprimoramento": "Ganhe 3 de Força. Exaure."
+      },
+      {
+        "id": "hefesto_inercia_termica",
+        "mago": "Hefesto",
+        "nome": "Inércia Térmica",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 29,
+        "efeito": "Escolha um inimigo. A Chama dele não diminui nas próximas 2 ativações de dano de Chama. Exaure.",
+        "aprimoramento": "A Chama não diminui nas próximas 3 ativações. Exaure."
+      },
+      {
+        "id": "hefesto_chama_abissal",
+        "mago": "Hefesto",
+        "nome": "Chama Abissal",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 29,
+        "efeito": "Aplique 8 de Chama a um inimigo. Exaure.",
+        "aprimoramento": "Aplique 12 de Chama. Exaure."
+      },
+      {
+        "id": "hefesto_fagulha_reciclada",
+        "mago": "Hefesto",
+        "nome": "Fagulha Reciclada",
+        "raridade": "incomum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 29,
+        "efeito": "Sempre que uma carta sua for exaurida, aplique 1 de Chama a um inimigo aleatório.",
+        "aprimoramento": "Aplique 2 de Chama a um inimigo aleatório."
+      },
+      {
+        "id": "hefesto_reacender",
+        "mago": "Hefesto",
+        "nome": "Reacender",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 29,
+        "efeito": "Compre 2 cartas e aplique 2 de Chama a um inimigo.",
+        "aprimoramento": "Compre 2 cartas e aplique 3 de Chama."
+      },
+      {
+        "id": "hefesto_cortina_de_faiscas",
+        "mago": "Hefesto",
+        "nome": "Cortina de Faíscas",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 30,
+        "efeito": "Pelo restante do combate, sempre que jogar um Ataque, aplique 1 de Chama ao inimigo atingido.",
+        "aprimoramento": "Aplique 2 de Chama ao inimigo atingido."
+      },
+      {
+        "id": "hefesto_coracao_da_fornalha",
+        "mago": "Hefesto",
+        "nome": "Coração da Fornalha",
+        "raridade": "rara",
+        "custo": 3,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 31,
+        "efeito": "No início de cada um dos seus turnos, aplique 2 de Chama a todos os inimigos.",
+        "aprimoramento": "Aplique 3 de Chama a todos os inimigos."
+      },
+      {
+        "id": "hefesto_reacao_em_cadeia",
+        "mago": "Hefesto",
+        "nome": "Reação em Cadeia",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 31,
+        "efeito": "Sempre que um inimigo sofrer dano de Chama, aplique 1 de Chama a um outro inimigo aleatório. O efeito ocorre uma vez por ativação de Chama.",
+        "aprimoramento": "Aplique 2 de Chama ao outro inimigo aleatório."
+      },
+      {
+        "id": "hefesto_combustao_exponencial",
+        "mago": "Hefesto",
+        "nome": "Combustão Exponencial",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 31,
+        "efeito": "Dobre a quantidade atual de Chama de todos os inimigos. Exaure.",
+        "aprimoramento": "Triplique a quantidade atual de Chama de todos os inimigos. Exaure."
+      },
+      {
+        "id": "hefesto_sol_de_hefesto",
+        "mago": "Hefesto",
+        "nome": "Sol de Hefesto",
+        "raridade": "rara",
+        "custo": 3,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 31,
+        "efeito": "Aplique 6 de Chama a todos os inimigos. Pelo restante do combate, depois que a Chama de um inimigo causar dano e diminuir, aplique +1 de Chama a ele.",
+        "aprimoramento": "Aplique 9 de Chama a todos os inimigos; o efeito contínuo passa a aplicar +2 de Chama após cada ativação."
+      },
+      {
+        "id": "hefesto_ecos_de_ignicao",
+        "mago": "Hefesto",
+        "nome": "Ecos de Ignição",
+        "raridade": "rara",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 31,
+        "efeito": "As próximas 2 cartas que você jogar que aplicarem Chama repetem apenas a aplicação de Chama uma segunda vez. Os demais efeitos não se repetem.",
+        "aprimoramento": "Afeta as próximas 3 cartas que aplicarem Chama."
+      },
+      {
+        "id": "hefesto_cinzas_imortais",
+        "mago": "Hefesto",
+        "nome": "Cinzas Imortais",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 31,
+        "efeito": "Sempre que um inimigo morrer enquanto estiver com Chama, aplique aos outros inimigos metade das cargas restantes dele, arredondada para cima, e compre 1 carta.",
+        "aprimoramento": "Transfira todas as cargas restantes para os outros inimigos e compre 2 cartas."
+      },
+      {
+        "id": "hefesto_ultima_fornalha",
+        "mago": "Hefesto",
+        "nome": "Última Fornalha",
+        "raridade": "rara",
+        "custo": "X",
+        "custo_aprimorado": "X",
+        "pagina_fonte": 32,
+        "efeito": "Aplique X de Chama a todos os inimigos duas vezes. Exaure. X é a quantidade de Elixir gasta.",
+        "aprimoramento": "Aplique X+1 de Chama a todos os inimigos duas vezes. Exaure."
+      },
+      {
+        "id": "netuno_guarda_de_mare",
+        "mago": "Netuno",
+        "nome": "Guarda de Maré",
+        "raridade": "inicial",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 35,
+        "efeito": "Ganhe 6 de Barreira.",
+        "aprimoramento": "Ganhe 8 de Barreira."
+      },
+      {
+        "id": "netuno_tridente_de_correnteza",
+        "mago": "Netuno",
+        "nome": "Tridente de Correnteza",
+        "raridade": "inicial",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 35,
+        "efeito": "Cause 4 de dano a um inimigo e ganhe 3 de Barreira.",
+        "aprimoramento": "Cause 5 de dano e ganhe 4 de Barreira."
+      },
+      {
+        "id": "netuno_espuma_protetora",
+        "mago": "Netuno",
+        "nome": "Espuma Protetora",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 36,
+        "efeito": "Ganhe 8 de Barreira.",
+        "aprimoramento": "Ganhe 11 de Barreira."
+      },
+      {
+        "id": "netuno_bolha_de_pressao",
+        "mago": "Netuno",
+        "nome": "Bolha de Pressão",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 36,
+        "efeito": "Ganhe 3 de Barreira.",
+        "aprimoramento": "Ganhe 5 de Barreira."
+      },
+      {
+        "id": "netuno_redemoinho_rasante",
+        "mago": "Netuno",
+        "nome": "Redemoinho Rasante",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 36,
+        "efeito": "Cause 3 de dano a todos os inimigos e aplique 1 turno de Fraqueza a cada um.",
+        "aprimoramento": "Cause 4 de dano a todos os inimigos e aplique 2 turnos de Fraqueza a cada um."
+      },
+      {
+        "id": "netuno_coral_vivo",
+        "mago": "Netuno",
+        "nome": "Coral Vivo",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 36,
+        "efeito": "Ganhe 3 de Espinhos e 3 de Barreira. Os Espinhos permanecem até o fim do combate.",
+        "aprimoramento": "Ganhe 4 de Espinhos e 5 de Barreira."
+      },
+      {
+        "id": "netuno_espelho_d_agua",
+        "mago": "Netuno",
+        "nome": "Espelho d'Água",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 36,
+        "efeito": "Ganhe 6 de Barreira. Se você já tinha Barreira antes de jogar esta carta, ganhe 3 adicionais.",
+        "aprimoramento": "Ganhe 8 de Barreira, ou 12 se já tinha Barreira."
+      },
+      {
+        "id": "netuno_onda_de_retorno",
+        "mago": "Netuno",
+        "nome": "Onda de Retorno",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 36,
+        "efeito": "Cause 4 de dano e ganhe 5 de Barreira.",
+        "aprimoramento": "Cause 6 de dano e ganhe 7 de Barreira."
+      },
+      {
+        "id": "netuno_nevoa_marinha",
+        "mago": "Netuno",
+        "nome": "Névoa Marinha",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 37,
+        "efeito": "Aplique 1 turno de Fraqueza a um inimigo e compre 1 carta.",
+        "aprimoramento": "Aplique 2 turnos de Fraqueza e compre 1 carta."
+      },
+      {
+        "id": "netuno_jato_pressurizado",
+        "mago": "Netuno",
+        "nome": "Jato Pressurizado",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 37,
+        "efeito": "Cause 4 de dano e aplique 1 turno de Vulnerável.",
+        "aprimoramento": "Cause 5 de dano e aplique 2 turnos de Vulnerável."
+      },
+      {
+        "id": "netuno_cascata_guardia",
+        "mago": "Netuno",
+        "nome": "Cascata Guardiã",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 37,
+        "efeito": "Ganhe 5 de Barreira duas vezes.",
+        "aprimoramento": "Ganhe 6 de Barreira duas vezes."
+      },
+      {
+        "id": "netuno_passo_fluido",
+        "mago": "Netuno",
+        "nome": "Passo Fluido",
+        "raridade": "comum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 37,
+        "efeito": "Ganhe 3 de Barreira. Se você já jogou uma Habilidade neste turno, ganhe 3 adicionais.",
+        "aprimoramento": "Ganhe 4 de Barreira, ou 8 se já jogou uma Habilidade neste turno."
+      },
+      {
+        "id": "netuno_ressaca",
+        "mago": "Netuno",
+        "nome": "Ressaca",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 37,
+        "efeito": "Aplique 1 turno de Fraqueza a todos os inimigos.",
+        "aprimoramento": "Aplique 2 turnos de Fraqueza a todos os inimigos."
+      },
+      {
+        "id": "netuno_dardo_de_agua",
+        "mago": "Netuno",
+        "nome": "Dardo de Água",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 37,
+        "efeito": "Cause 6 de dano. Se o alvo estiver Vulnerável, ganhe 4 de Barreira.",
+        "aprimoramento": "Cause 8 de dano e, se o alvo estiver Vulnerável, ganhe 6 de Barreira."
+      },
+      {
+        "id": "netuno_corrente_de_espuma",
+        "mago": "Netuno",
+        "nome": "Corrente de Espuma",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 37,
+        "efeito": "Ganhe 7 de Barreira e compre 1 carta.",
+        "aprimoramento": "Ganhe 9 de Barreira e compre 1 carta."
+      },
+      {
+        "id": "netuno_bolha_de_contra_ataque",
+        "mago": "Netuno",
+        "nome": "Bolha de Contra-ataque",
+        "raridade": "comum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 38,
+        "efeito": "Ganhe 5 de Barreira e 2 de Espinhos. Os Espinhos permanecem até o fim do combate.",
+        "aprimoramento": "Ganhe 7 de Barreira e 3 de Espinhos."
+      },
+      {
+        "id": "netuno_muralha_de_mare",
+        "mago": "Netuno",
+        "nome": "Muralha de Maré",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 39,
+        "efeito": "Ganhe 15 de Barreira.",
+        "aprimoramento": "Ganhe 19 de Barreira."
+      },
+      {
+        "id": "netuno_glaciar_reverso",
+        "mago": "Netuno",
+        "nome": "Glaciar Reverso",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 39,
+        "efeito": "Ganhe 9 de Barreira e aplique 1 turno de Fraqueza a todos os inimigos.",
+        "aprimoramento": "Ganhe 12 de Barreira e aplique 2 turnos de Fraqueza a todos os inimigos."
+      },
+      {
+        "id": "netuno_mare_persistente",
+        "mago": "Netuno",
+        "nome": "Maré Persistente",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 39,
+        "efeito": "Poder. Ao fim do seu turno, até 4 de Barreira não utilizada permanecem para o próximo turno.",
+        "aprimoramento": "Até 6 de Barreira não utilizada permanecem."
+      },
+      {
+        "id": "netuno_correnteza_protetora",
+        "mago": "Netuno",
+        "nome": "Correnteza Protetora",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 39,
+        "efeito": "Poder. A primeira vez em cada turno que uma carta sua conceder Barreira, aumente essa concessão em 3.",
+        "aprimoramento": "Aumente a primeira concessão de Barreira do turno em 5."
+      },
+      {
+        "id": "netuno_legado_de_coral",
+        "mago": "Netuno",
+        "nome": "Legado de Coral",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 39,
+        "efeito": "Poder. No início de cada um dos seus turnos, ganhe 1 de Espinhos. Os Espinhos permanecem até o fim do combate.",
+        "aprimoramento": "Ganhe 2 de Espinhos no início de cada turno."
+      },
+      {
+        "id": "netuno_desarme_das_aguas",
+        "mago": "Netuno",
+        "nome": "Desarme das Águas",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 39,
+        "efeito": "Aplique 2 turnos de Fraqueza a um inimigo e ganhe 5 de Barreira.",
+        "aprimoramento": "Aplique 3 turnos de Fraqueza e ganhe 7 de Barreira."
+      },
+      {
+        "id": "netuno_pressao_das_profundezas",
+        "mago": "Netuno",
+        "nome": "Pressão das Profundezas",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 40,
+        "efeito": "Cause 3 de dano e aplique 2 turnos de Vulnerável a um inimigo.",
+        "aprimoramento": "Cause 4 de dano e aplique 3 turnos de Vulnerável."
+      },
+      {
+        "id": "netuno_defesa_em_camadas",
+        "mago": "Netuno",
+        "nome": "Defesa em Camadas",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 40,
+        "efeito": "Ganhe 6 de Barreira duas vezes.",
+        "aprimoramento": "Ganhe 8 de Barreira duas vezes."
+      },
+      {
+        "id": "netuno_parede_de_agua",
+        "mago": "Netuno",
+        "nome": "Parede de Água",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 40,
+        "efeito": "Ganhe 10 de Barreira. Se algum inimigo estiver com Fraqueza, ganhe 4 adicionais.",
+        "aprimoramento": "Ganhe 13 de Barreira, ou 19 se algum inimigo estiver com Fraqueza."
+      },
+      {
+        "id": "netuno_refluxo",
+        "mago": "Netuno",
+        "nome": "Refluxo",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 40,
+        "efeito": "Ganhe 5 de Barreira e 3 de Espinhos. Os Espinhos permanecem até o fim do combate.",
+        "aprimoramento": "Ganhe 7 de Barreira e 4 de Espinhos."
+      },
+      {
+        "id": "netuno_recuo_tatico",
+        "mago": "Netuno",
+        "nome": "Recuo Tático",
+        "raridade": "incomum",
+        "custo": 0,
+        "custo_aprimorado": 0,
+        "pagina_fonte": 40,
+        "efeito": "Descarte 1 carta da sua mão. Ganhe 7 de Barreira e compre 1 carta.",
+        "aprimoramento": "Ganhe 9 de Barreira; os demais efeitos permanecem iguais."
+      },
+      {
+        "id": "netuno_tridente_reverso",
+        "mago": "Netuno",
+        "nome": "Tridente Reverso",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 40,
+        "efeito": "Cause 6 de dano. Depois, ganhe Barreira igual à metade do dano causado, arredondada para cima.",
+        "aprimoramento": "Cause 8 de dano e ganhe Barreira igual à metade do dano causado, arredondada para cima."
+      },
+      {
+        "id": "netuno_muralha_de_espinhos",
+        "mago": "Netuno",
+        "nome": "Muralha de Espinhos",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 41,
+        "efeito": "Ganhe 8 de Barreira e 5 de Espinhos. Os Espinhos permanecem até o fim do combate.",
+        "aprimoramento": "Ganhe 11 de Barreira e 7 de Espinhos."
+      },
+      {
+        "id": "netuno_cupula_de_pressao",
+        "mago": "Netuno",
+        "nome": "Cúpula de Pressão",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 41,
+        "efeito": "Ganhe 12 de Barreira. Até 4 pontos dessa Barreira permanecem para o próximo turno.",
+        "aprimoramento": "Ganhe 16 de Barreira; até 6 pontos permanecem para o próximo turno."
+      },
+      {
+        "id": "netuno_ancora_do_oceano",
+        "mago": "Netuno",
+        "nome": "Âncora do Oceano",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 41,
+        "efeito": "Poder. Ao fim do seu turno, se você tiver pelo menos 8 de Barreira, ganhe 2 de Espinhos. O efeito pode ocorrer uma vez por turno.",
+        "aprimoramento": "O efeito concede 3 de Espinhos."
+      },
+      {
+        "id": "netuno_reducao_abissal",
+        "mago": "Netuno",
+        "nome": "Redução Abissal",
+        "raridade": "incomum",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 41,
+        "efeito": "Aplique 2 turnos de Fraqueza a todos os inimigos. Exaure.",
+        "aprimoramento": "Aplique 3 turnos de Fraqueza a todos os inimigos. Exaure."
+      },
+      {
+        "id": "netuno_bussola_das_mares",
+        "mago": "Netuno",
+        "nome": "Bússola das Marés",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 41,
+        "efeito": "Compre 2 cartas. Ganhe 3 de Barreira para cada Habilidade que você já jogou neste turno, até um máximo de 9.",
+        "aprimoramento": "Ganhe 4 de Barreira por Habilidade, até um máximo de 12."
+      },
+      {
+        "id": "netuno_barreira_de_ecos",
+        "mago": "Netuno",
+        "nome": "Barreira de Ecos",
+        "raridade": "incomum",
+        "custo": 1,
+        "custo_aprimorado": 1,
+        "pagina_fonte": 41,
+        "efeito": "Poder. Sempre que você aplicar Fraqueza a um inimigo, ganhe 3 de Barreira. O efeito ocorre uma vez por carta.",
+        "aprimoramento": "Ganhe 5 de Barreira por aplicação de Fraqueza."
+      },
+      {
+        "id": "netuno_diluvio_defensivo",
+        "mago": "Netuno",
+        "nome": "Dilúvio Defensivo",
+        "raridade": "incomum",
+        "custo": "X",
+        "custo_aprimorado": "X",
+        "pagina_fonte": 42,
+        "efeito": "Ganhe 5 de Barreira X vezes. Exaure. X é a quantidade de Elixir gasta.",
+        "aprimoramento": "Ganhe 7 de Barreira X vezes. Exaure."
+      },
+      {
+        "id": "netuno_fortaleza_oceanica",
+        "mago": "Netuno",
+        "nome": "Fortaleza Oceânica",
+        "raridade": "rara",
+        "custo": 3,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 43,
+        "efeito": "Poder. Sua Barreira não desaparece ao fim do turno. No início de cada turno, ganhe 3 de Barreira.",
+        "aprimoramento": "No início de cada turno, ganhe 5 de Barreira."
+      },
+      {
+        "id": "netuno_trono_das_mares",
+        "mago": "Netuno",
+        "nome": "Trono das Marés",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 43,
+        "efeito": "Poder. A primeira vez em cada turno que um ataque inimigo atingir sua Barreira, ganhe 3 de Espinhos.",
+        "aprimoramento": "Ganhe 4 de Espinhos quando o efeito for ativado."
+      },
+      {
+        "id": "netuno_tsunami_reverso",
+        "mago": "Netuno",
+        "nome": "Tsunami Reverso",
+        "raridade": "rara",
+        "custo": 3,
+        "custo_aprimorado": 3,
+        "pagina_fonte": 43,
+        "efeito": "Ganhe 20 de Barreira, 3 de Espinhos e aplique 2 turnos de Fraqueza a todos os inimigos. Exaure.",
+        "aprimoramento": "Ganhe 26 de Barreira, 4 de Espinhos e aplique 3 turnos de Fraqueza. Exaure."
+      },
+      {
+        "id": "netuno_leviata_guardiao",
+        "mago": "Netuno",
+        "nome": "Leviatã Guardião",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 43,
+        "efeito": "Poder. A primeira vez em cada turno que você ganhar 10 ou mais de Barreira de uma só vez, cause 5 de dano a todos os inimigos.",
+        "aprimoramento": "Cause 7 de dano a todos os inimigos."
+      },
+      {
+        "id": "netuno_abismo_refletor",
+        "mago": "Netuno",
+        "nome": "Abismo Refletor",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 43,
+        "efeito": "Ganhe 10 de Barreira e aplique 1 turno de Vulnerável a todos os inimigos.",
+        "aprimoramento": "Ganhe 13 de Barreira e aplique 2 turnos de Vulnerável a todos os inimigos."
+      },
+      {
+        "id": "netuno_mare_inquebravel",
+        "mago": "Netuno",
+        "nome": "Maré Inquebrável",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 43,
+        "efeito": "Ganhe Barreira igual à sua Barreira atual e 2 de Espinhos. Os Espinhos permanecem até o fim do combate.",
+        "aprimoramento": "Ganhe Barreira igual à sua Barreira atual e 3 de Espinhos."
+      },
+      {
+        "id": "netuno_julgamento_da_rebentacao",
+        "mago": "Netuno",
+        "nome": "Julgamento da Rebentação",
+        "raridade": "rara",
+        "custo": 2,
+        "custo_aprimorado": 2,
+        "pagina_fonte": 44,
+        "efeito": "Cause 2 de dano para cada 5 de Barreira que você tiver, até um máximo de 20 de dano. Aplique 1 turno de Vulnerável.",
+        "aprimoramento": "Cause 3 de dano para cada 5 de Barreira, até um máximo de 24, e aplique 2 turnos de Vulnerável."
+      }
+    ]
+  },
+  "especificacao_detalhada": {
+    "4": "01 / JORNADA\nO ciclo da run\nRegra: três personagens, progressão por vitórias e reinício em caso de derrota.\nEscolha do mago\nTesla está disponível inicialmente. Vencer uma run com Tesla desbloqueia Hefesto; vencer com\nHefesto desbloqueia Netuno. Os magos já desbloqueados continuam disponíveis.\nEntrada no labirinto\nEscolha um dos três pontos iniciais. Cada ponto representa uma sala, não uma ação livre no\ncenário. Após resolver a sala, escolha exclusivamente um ponto da próxima camada conectado\npor uma linha ao ponto atual.\nRotas e compromisso\nAo escolher um ramo, os outros ramos da camada ficam inacessíveis. Não se pode saltar salas,\nretornar ou atravessar uma linha que não sai da posição atual. Rotas distintas podem convergir\nmais adiante.\nFim da expedição\nTodos os caminhos válidos chegam ao boss final. Derrotá-lo encerra a run com vitória. Se a Vida\ndo mago chegar a zero antes disso, a run termina em derrota e deve ser reiniciada.\nProposta de persistência\nSomente desbloqueios, estatísticas e coleção consultável persistem entre runs. Ouro, Vida,\ncartas adquiridas e aprimoramentos são reiniciados. Um seed pode registrar a geração do mapa\npara depuração.",
+    "5": "02 / MAPA\nAs salas do labirinto\nRegra: a maior parte dos pontos contém inimigos.\nCombate normal\nEnfrente de um a três inimigos simultaneamente. Ao derrotar todos, receba ouro. A Vida perdida\npermanece entre salas.\nElite\nEnfrente um único miniboss, mais difícil que um combate comum. A recompensa em ouro é\nmaior; não há aliados ou invocações que violem a regra de combate solo.\nTesouro\nSão apresentadas três cartas diferentes pertencentes ao mago escolhido. Selecione uma e\nadicione ao deck permanente da run. Proposta: permitir recusar a recompensa para evitar\ndiluição do baralho.\nDescanso\nDormir recupera toda a Vida até o máximo do personagem. Não há combate. A sala só pode ser\nresolvida uma vez.\nLoja\nO mercante apresenta seis ofertas de cartas do mago, inclusive duplicatas. Cada oferta pode ser\ncomprada uma vez enquanto houver ouro. Não há limite adicional de quantidade de compras;\nproposta: estoque não repõe na mesma visita.\nBoss\nEncontro final obrigatório com um único adversário. A vitória não exige adquirir uma recompensa\nadicional.",
+    "6": "03 / CARTOGRAFIA\nUm caminho, várias escolhas\nExemplo esquemático de mapa; a quantidade de camadas é configurável.\nA  Inimigo\nB  Inimigo\nC  Inimigo\nD  Tesouro\nE  Inimigo\nF  Loja\nG  Elite\nH  Descanso\nI  Inimigo\nJ  Inimigo\nK  Tesouro\nL  Boss\nExemplo: A → D → G → J → L\nDepois de A, apenas D e E são selecionáveis. Se escolher D, as opções seguintes são G ou H. A\nlinha destacada por caixas escuras mostra uma rota possível. O sistema nunca oferece um ponto\nsem conexão com a posição atual.",
+    "7": "04 / COMBATE\nO turno do mago\nRegra: Elixir volta exatamente a 3 no começo de cada turno.\nPreparação — proposta\nInicie com a Vida atual da run, embaralhe o deck e zere os estados de combate. O mago age\nprimeiro. Cada inimigo apresenta sua intenção inicial.\nInício do turno — proposta\nRedefina Elixir para 3, remova Barreira residual conforme a regra de duração, resolva Chama e\ndemais efeitos de início, depois compre cinco cartas. Se restarem cartas Retidas, elas continuam\nna mão.\nFase de ação\nJogue cartas em qualquer ordem enquanto possuir Elixir suficiente e atender às condições. Pague\no custo, escolha alvo quando necessário e resolva os efeitos na ordem escrita. Cartas de custo 0\ncontinuam disponíveis sem Elixir.\nEncerramento — proposta\nResolva efeitos de fim de turno, reduza estados aplicáveis, Exaura cartas Etéreas não jogadas e\ndescarte as demais cartas não Retidas. A Barreira protege durante a fase inimiga.\nTurnos inimigos\nCada inimigo vivo age uma vez, da esquerda para a direita (proposta). Resolva Chama antes de\nsua ação. Se morrer, não age. Após sua ação, reduza seus estados; a próxima intenção fica\nvisível.\nExemplo de Elixir\nCom 3, jogue uma carta de custo 2 e ganhe 3 via outra carta: terá 4. Se encerrar com 4, o\npróximo turno começa com 3; se encerrar com 0, também começa com 3.",
+    "8": "05 / CARTAS\nO ciclo do baralho\nComplementos propostos para tornar os efeitos dos catálogos executáveis.\nDeck e zonas\nO deck da run contém as cartas permanentes. Em combate há pilha de compra, mão, descarte,\nExaustão e Poderes ativos. Ao terminar o combate, restaure as cartas permanentes e remova\ncópias temporárias.\nComprar e embaralhar\nCompre do topo. Quando a pilha acabar, embaralhe o descarte para formar nova pilha. Se ambas\nestiverem vazias, compre apenas o que for possível. Limite sugerido de mão: 10; excedentes\ncriados vão ao descarte.\nAtaque, Habilidade e Poder\nAtaques causam dano direto e interagem com Força. Habilidades realizam defesa, compra,\naplicação de estados ou manipulação de recursos. Poderes permanecem ativos até o fim do\ncombate e deixam a mão após uso.\nExaure, Retém e Etérea\nExaure: envia à pilha de Exaustão até o fim do combate. Retém: não descarta no fim do turno.\nEtérea: exaure se permanecer na mão ao fim do turno. Exaustão não é um debuff.\nAprimoramentos e custo X\nA versão + substitui a normal, salvo efeitos explicitamente mantidos. X gasta todo o Elixir\ndisponível; repetições são calculadas com o valor gasto. Custos reduzidos não ficam negativos.\nCópias e efeitos automáticos\nCópias preservam a versão da carta e duram apenas o combate, salvo regra explícita. A carta\njogada não pode ser escolhida como alvo de seu próprio descarte ou Exaustão.",
+    "9": "06 / ESTADOS\nBuffs e debuffs\nRegra geral: cada estado perde uma carga ao fim do turno de seu portador, salvo exceções\nexplícitas.\nForça — buff\nCada stack adiciona 1 de dano a cada golpe de Ataque. Exemplo: ataque de 10 duas vezes com 3\nde Força causa 13 + 13. Cartas que concedem Força pelo restante do combate são exceções à\nperda de cargas.\nEspinhos — buff\nAo receber um ataque, devolve dano igual aos stacks atuais. Proposta: ativa uma vez por golpe\nmesmo se bloqueado, sem consumir stacks por ativação. Espinhos permanentes descritos em\ncartas não decaem.\nBarreira — buff\nAbsorve dano antes da Vida. Com 7 de Barreira e 12 de dano, perde 7 de Barreira e 5 de Vida.\nPara permitir defesa, proposta de exceção: Barreira dura até o próximo turno do dono, quando é\nzerada, salvo retenção explícita. Não perde apenas 1 por turno.\nVulnerável — debuff\nRecebe 50% mais dano de Ataques. Cada stack representa um turno de duração, não aumento\nde intensidade. Com 3 stacks, o multiplicador continua 1,5.\nFraqueza — debuff\nCausa 25% menos dano de Ataques. Proposta: stacks acumulam duração, não intensidade; cada\nturno do portador reduz 1.\nPrioridade das regras\nA regra geral de redução foi preservada para estados temporários. As exceções de permanência\ndos catálogos e o momento da Barreira são decisões de integração propostas, não alterações\nsilenciosas.",
+    "10": "07 / CHAMA\nA matemática do incêndio\nRegra nova do criador: substitui integralmente a antiga fórmula do catálogo de Hefesto.\nDano triangular\nNo início do turno do portador, com x stacks, Chama causa x × (x + 1) / 2 de dano. Aplicações\nsomam stacks. A perda de 1 ocorre no fim do turno do portador, conforme a regra geral; não\nocorre duas vezes.\nEscala imediata\n1 stack = 1 dano; 2 = 3; 3 = 6; 4 = 10; 5 = 15; 6 = 21; 8 = 36; 10 = 55; 12 = 78; 20 = 210.\nExemplo de quatro turnos\nCom 4 stacks e sem reaplicação: 10 no primeiro início de turno, 6 no segundo, 3 no terceiro, 1 no\nquarto. Total: 20. O dano total para x stacks sem novas aplicações é x(x+1)(x+2)/6.\nInterações — proposta\nChama não é Ataque: não recebe Força, Fraqueza ou Vulnerável. Recomenda-se que ignore\nBarreira, seguindo a identidade de dano progressivo do catálogo; esta exceção à regra geral da\nBarreira precisa de aprovação.\nMultiplicadores e exceções\nCatalisador em 5 stacks gera 10, que causam 55 em vez de 15. Inércia Térmica impede a\npróxima redução associada a cada ativação. Sol de Hefesto reaplica suas cargas depois da\nredução no fim do turno.\nRisco de balanceamento\nÓleo de Ignição+ aplica 7 (28 de dano imediato e 84 no total). Chama Abissal+ aplica 12 (78\nimediato). Triplicar stacks pode quase multiplicar o dano por nove. Testar antes de alterar os\nnúmeros.",
+    "11": "08 / RESOLUÇÃO\nDano, intenções e interface\nComplementos propostos para regras determinísticas e leitura clara.\nOrdem de cálculo\nAtaque: dano base + Força, depois Fraqueza × 0,75 e Vulnerável × 1,5; arredondar para baixo\numa vez e limitar a zero. Subtrair Barreira e depois Vida. Lâmina de Plasma usa seu coeficiente\npróprio de Força, sem bônus duplicado.\nExemplo combinado\nUm golpe de 12 com 2 de Força, sob Fraqueza, contra alvo Vulnerável: piso(14 × 0,75 × 1,5) =\n15. Com 6 de Barreira no alvo, perde 9 de Vida.\nIntenções\nMostrar o tipo de ação antes do turno inimigo: Ataque, defesa, buff, debuff ou combinação.\nAtaques múltiplos exibem dano por golpe e quantidade. Atualizar o valor previsto após alteração\nde Força, Fraqueza ou Vulnerável.\nInformações do combate\nExibir Vida atual/máxima, Barreira, estados com stacks, Elixir, mão, pilhas consultáveis e botão\nEncerrar turno. Ao passar o cursor sobre um estado, mostrar sua regra e duração.\nEventos e morte\nResolver cada golpe e seus gatilhos antes do próximo. Alvos mortos são excluídos das escolhas\naleatórias. Se todos os inimigos morrerem, finalizar o combate; se mago e último inimigo\nmorrerem juntos, proposta: derrota.\nPerda direta de Vida\nCustos de Vida, como Drenagem de Carga, não são Ataques e ignoram Barreira. Cura nunca\nultrapassa Vida máxima. Danos refletidos não acionam outros Espinhos, para evitar recursão.",
+    "13": "PERFIL DO MAGO\nO mago da energia\n42 modelos de carta: 2 iniciais, 14 comuns, 19 incomuns e 7 raras.\nIdentidade\nDano direto elevado, Força, Vulnerável, compra e geração de Elixir. O catálogo não concede\nBarreira; sobreviver depende de eliminar ameaças, cura pontual e escolhas de rota.\nDeck inicial — proposta\n8 Descargas Básicas e 2 Pulsos de Ruptura. Vida máxima inicial sugerida: 90. As cartas iniciais\nsão dois modelos distintos, não apenas duas cartas físicas.\nPlano de combate\nPulso de Ruptura prepara o alvo para os ataques seguintes. Pulso Duplo e Rajada de\nMicrodescargas multiplicam o valor de Força. Drenagem de Carga troca Vida por ações.\nCombinação\nCom 3 Elixir, Pulso de Ruptura (16) seguido de Descarga Básica (12 × 1,5 = 18) causa 34 antes\nde Barreira, sem outros modificadores. A Vulnerabilidade é aplicada após o primeiro dano.\nPontos de atenção\nColapso de Bobina pode ficar sem utilidade no conjunto atual. Raio Incandescente admite\naprimoramentos ilimitados: n(n+7)+24. O restante das cartas mantém os valores já dobrados do\nPDF.",
+    "22": "PERFIL DO MAGO\nO mago do fogo\n42 modelos de carta: 2 iniciais, 14 comuns, 19 incomuns e 7 raras.\nIdentidade\nAplica Chama em vez de depender de ataques imediatos. Concentração em um alvo, propagação\npara grupos e multiplicação de cargas definem a escola.\nDeck inicial — proposta\n5 Faíscas Brutas e 5 Brasas Vivas; Vida máxima inicial sugerida: 80. A escola não tem defesa\nbásica, portanto a pressão precisa ser testada.\nPlano de combate\nAcenda cedo, acumule antes da ativação inimiga e use Catalisador quando o ganho superar uma\naplicação simples. Contra grupos, Propagação e Chama Compartilhada distribuem pressão.\nCombinação\nÓleo de Ignição (5), Catalisador (10), Ignição Precisa (12, pois o alvo já está em chamas): 78 de\ndano na próxima ativação. Custo total de 2 Elixir.\nPontos de atenção\nFumaça Incandescente e Coração da Fornalha têm efeitos idênticos e custos diferentes no\ncatálogo. Mantidos como recebidos; revisar a rara. A fórmula triangular torna a escola muito mais\nforte do que no PDF antigo.",
+    "34": "PERFIL DO MAGO\nO mago da água\n42 modelos de carta: 2 iniciais, 14 comuns, 19 incomuns e 7 raras.\nIdentidade\nBarreira absorve pressão; Espinhos punem ataques. Fraqueza reduz dano, Vulnerável amplia\nataques diretos e Poderes criam uma defesa crescente.\nDeck inicial — proposta\n5 Guardas de Maré e 5 Tridentes de Correnteza; Vida máxima inicial sugerida: 75. A escola troca\nvelocidade por segurança.\nPlano de combate\nLeia intenções antes de gastar Elixir. Contra ataques múltiplos, Espinhos ganham valor. Contra\ninimigos defensivos, use Poderes e ataques diretos para não depender de retaliação.\nCombinação\nGuarda de Maré (6 de Barreira) + Espelho d’Água (9, pois já havia Barreira) + Tridente de\nCorrenteza (4 de dano e 3 de Barreira): total de 18 de Barreira e 4 de dano por 3 Elixir.\nPontos de atenção\nFortaleza Oceânica mantém a Barreira entre turnos; Maré Persistente e Cúpula de Pressão\npreservam quantidades limitadas. A redação de fim de turno é interpretada como a passagem\npara o próximo turno do dono, para não invalidar a defesa.",
+    "46": "09 / BESTIÁRIO\nInimigos comuns\nPropostas originais. HP, dano e padrões são valores de partida para testes, não regras\nconfirmadas.\nSentinela de Cinza — 35 Vida\nCiclo: ataque 8 → ganha 8 de Barreira → ataque 12. Ensina leitura de intenções e a janela de\nataque durante defesa.\nRastejante Rúnico — 24 Vida\nCiclo: ataque 5 duas vezes → aplica 1 Fraqueza → ataque 8. Bom em pares, mas vulnerável a\ndano em área.\nAcólito do Vazio — 42 Vida\nCiclo: ganha 2 Força → ataque 10 → ataque 7 duas vezes. Deve ser priorizado antes da escalada.\nCarapaça de Sal — 50 Vida\nCiclo: ganha 12 Barreira → ataque 14 → ganha 3 Espinhos temporários. Testa a decisão de atacar\nou esperar.\nTecelã de Brasas — 38 Vida\nCiclo: aplica 2 Chama → ataque 9 → aplica 1 Vulnerável. Ensina o perigo da Chama no próprio\njogador.\nFormações sugeridas\nInício: Sentinela solo ou dois Rastejantes. Meio: Acólito + Sentinela. Final: Carapaça + Tecelã ou\ntrês Rastejantes. Jamais mais de três inimigos simultâneos.",
+    "47": "10 / BESTIÁRIO\nElites e boss\nPropostas de adversários solo, sem invocação de aliados.\nElite: Guardião do Selo — 120 Vida\nCiclo: ganha 18 Barreira → ataque 16 → aplica 2 Vulnerável → ataque 22. Favorece planejamento\ne dano explosivo.\nElite: Carrasco de Obsidiana — 140 Vida\nCiclo: ganha 3 Força → ataque 8 duas vezes → ataque 18 → ganha 12 Barreira. Testa escalada e\ncontrole de dano.\nBoss: Arquimago do Eclipse — 270 Vida\nFase I, acima de 50% da Vida: ataque 16 → ganha 20 Barreira → aplica 2 Fraqueza → ataque 10\nduas vezes. Fase II, ao atingir 50% ou menos: ganha 3 Força → ataque 20 → aplica 2 Chama →\nataque 12 duas vezes.\nTransição de fase\nA mudança acontece uma única vez e não cura o boss. Proposta: atualizar imediatamente a\nintenção para a primeira ação da nova fase, sem conceder turno extra. Não invocar inimigos.\nCurva de dificuldade\nCombates iniciais ensinam um padrão de cada vez. Combinações mais perigosas aparecem mais\ntarde; elites podem ser evitados por rotas alternativas. Boss deve ser vencível com cada escola,\nnão apenas com dano explosivo.",
+    "48": "11 / ECONOMIA\nO preço do poder\nValores abaixo são propostas; o preço das cartas não estava completo na descrição original.\nOuro\nComeçar com 0. Combate normal: 20–30 ouro por encontro, independentemente da quantidade\nde inimigos. Elite: 45–60. Boss encerra a run. Não conceder ouro ao abandonar ou perder um\ncombate.\nPreços sugeridos\nComum: 40 ouro. Incomum: 65 ouro. Rara: 100 ouro. Estoque com seis ofertas, raridades\nsorteadas com pesos 60% / 30% / 10%; cada slot é independente e pode repetir cartas.\nTesouros\nTrês modelos distintos, sem cartas iniciais. Pesos sugeridos: 65% comum, 28% incomum, 7%\nrara. Caso o sorteio repita um modelo, sortear novamente.\nAprimoramento — proposta\nPara tornar as versões + acessíveis sem retirar a cura integral do descanso, oferecer na loja um\nserviço adicional de aprimoramento por 50 ouro. Cada carta aceita um aprimoramento, exceto\nRaio Incandescente. O serviço não ocupa os seis slots.\nExemplo de compra\nCom 125 ouro, comprar duas comuns (80) e sobra 45. Se duas ofertas forem a mesma carta,\nambas podem entrar no deck. O ouro é debitado e a oferta marcada como vendida de forma\natômica.\nEscopo mínimo\nNão adicionar relíquias, poções, eventos aleatórios, ascensões ou recompensas de cartas após\ncombate nesta versão. Essas mecânicas existem na inspiração, mas não são necessárias ao\nnúcleo proposto.",
+    "49": "12 / GERAÇÃO\nConstruindo uma run\nProposta de parâmetros de geração inicial, com um boss ao final.\nEstrutura\n12 camadas antes do boss, com 2 a 4 nós por camada, exceto a primeira com exatamente 3. A\núltima camada conecta ao boss. Cada nó tem ao menos uma saída e, salvo a primeira camada,\numa entrada.\nDistribuição\nPrimeira camada só com combates comuns. Entre as demais, distribuição inicial de 60%\ncombate, 12% tesouro, 10% descanso, 10% elite e 8% loja. Validar a distribuição por rota, não\nsomente no mapa completo.\nGarantias\nCada rota completa deve passar por pelo menos um tesouro e uma oportunidade de descanso;\nevitar elites consecutivos. Assegurar ao menos uma rota sem elite e evitar loja antes da\npossibilidade de obter ouro.\nProgressão\nCamadas 1–4: encontros simples. 5–8: combinações de dois ou três inimigos e elites. 9–12:\nencontros avançados. Boss permanece no último ponto único.\nEstado de sala\nDisponível, bloqueada, atual ou resolvida. Ao concluir, persistir resultado e desbloquear as\nsaídas. Salas não podem ser recompensadas duas vezes, mesmo se o jogador recarregar o jogo.",
+    "50": "13 / OFICINA\nContratos de implementação\nPropostas técnicas para preservar consistência de regras e prevenir erros.\nDados de carta\nID único, escola, nome, raridade, tipo, custo normal e aprimorado, alvo, efeitos ordenados,\npalavras-chave, nível de aprimoramento. Separar a definição do modelo da instância temporária\nem combate.\nDados de entidade\nVida máxima/atual, Barreira, estados temporários e permanentes, Poderes, intenção e posição.\nCada origem de estado deve indicar duração e exceções; não confundir stacks de intensidade\ncom duração.\nGatilhos\nInício do turno, carta jogada, dano por golpe, perda de Vida, aplicação de estado, Exaustão,\nmorte e fim do turno. Resolver por fila determinística; limitar recursão e excluir mortos dos alvos.\nCasos ambíguos — proposta\nEfeitos recorrentes sem rótulo explícito funcionam como Poderes (Forma de Tempestade,\nFumaça Incandescente etc.). Dano de Poderes não é Ataque. Efeitos de múltiplas aplicações\nresolvem individualmente; uma vez por carta significa uma ativação por execução.\nContadores\nDescarga Perfeita conta as cartas nas zonas indicadas antes de mover a carta jogada (incluindo\nela própria); Ressonância Crescente aumenta por instância até o fim do combate. Recondensar\nrecupera apenas cartas exauridas, não Poderes ativos.\nInterface de mapa e loja\nDestacar somente saídas válidas. Exibir custos, saldo, versão das cartas, confirmação de compra\ne estado vendido. Mostrar tooltip com regra, stacks e próximo dano de Chama.",
+    "51": "14 / VALIDAÇÃO\nA lista de testes\nCritérios mínimos de aceitação do protótipo.\nFluxo e progressão\nTestar desbloqueio de Hefesto após vitória de Tesla e de Netuno após vitória de Hefesto. Derrota\nnão desbloqueia. Verificar que todos os caminhos chegam ao boss e que não se pode entrar em\nnó desconectado.\nElixir e baralho\nEncerrar turno com 0, 2 e 4: próximo turno inicia com 3. Testar custo X, custo 0, descarte, Retém,\nEtérea, Exaustão, cópias, mão cheia e reembaralhamento.\nDano e estados\nCom 5 Chama, causar 15 antes da ação; ao fim do turno restam 4. Com 2 Vulnerável,\nmultiplicador permanece 1,5 por dois turnos. Testar Espinhos por golpe e a conservação de\nBarreira até a fase inimiga.\nEconomia\nSeis ofertas, duplicatas permitidas, saldo insuficiente impede compra, tesouro contém três\nmodelos distintos, elite concede mais ouro, descanso restaura toda a Vida.\nBalanceamento\nMedir duração média do combate, Vida perdida, cartas jogadas, ouro acumulado e taxa de vitória\npor mago. Verificar especificamente Chama multiplicada, decks sem defesa e acúmulo\npermanente de Barreira.\nDecisões pendentes\nAprovar preços, HP, tamanho de deck, aprimoramento, duração da Barreira, exceções\npermanentes, dano de Chama contra Barreira, tipos de cartas não rotuladas e padrões do\nbestiário antes de consolidar a versão 1.0."
+  },
+  "arquitetura": {
+    "estrutura": [
+      "index.html",
+      "css/style.css",
+      "css/cards.css",
+      "js/main.js",
+      "js/animacao.js",
+      "js/teclado.js",
+      "js/spritesheet.js",
+      "js/fundo.js",
+      "js/colisor.js (se necessário)",
+      "js/engine/combate.js",
+      "js/engine/estados.js",
+      "js/engine/efeitos.js",
+      "js/engine/baralho.js",
+      "js/engine/mapa.js",
+      "js/engine/economia.js",
+      "js/engine/run.js",
+      "js/engine/persistencia.js",
+      "js/data/cartas.js",
+      "js/data/inimigos.js",
+      "js/data/magos.js",
+      "js/ui/",
+      "img/",
+      "img/icons/",
+      "snd/",
+      "tests/",
+      "README.md",
+      "ASSETS.md"
+    ],
+    "contratos": [
+      "Separar estado, regras, dados e renderização; interface nunca deve ser fonte de verdade do combate.",
+      "Fila de eventos determinística: início, carta jogada, golpe, perda de Vida, aplicação de status, exaustão, morte e fim. Impedir recursão e cliques duplos.",
+      "Usar RNG com seed para mapa, sorteios e alvos. Salvar estado de run em checkpoints coerentes para impedir recompensas duplicadas, mantendo desbloqueios persistentes; reiniciar recursos em nova run.",
+      "Separar estado permanente e temporário; remover cópias e Poderes ao fim do combate.",
+      "Não incluir relíquias, poções, eventos aleatórios, ascensão ou recompensas de carta após combate no MVP."
+    ]
+  },
+  "decisoes_de_integracao": [
+    "Adotar provisoriamente Barreira até o início do próximo turno do dono, preservando retenções explícitas.",
+    "Chama ignora Barreira como opção configurável provisória do grimório; não recebe modificadores de Ataque.",
+    "Efeitos recorrentes sem tipo explícito são Poderes. Classificar demais cartas por efeito e documentar casos ambíguos.",
+    "Fraqueza e Vulnerável acumulam duração. Força e Espinhos permanentes não decaem quando a carta explicita permanência.",
+    "Não corrigir automaticamente cartas redundantes ou pouco úteis, como Coração da Fornalha e Colapso de Bobina. Registrar para balanceamento.",
+    "Permitir recusar tesouro como proposta configurável; loja sem reposição por visita, serviço de aprimoramento separado.",
+    "Arredondar dano de Ataque para baixo uma vez após multiplicadores. Perda direta de Vida ignora Barreira. Morte simultânea do mago e último inimigo conta como derrota, provisoriamente."
+  ],
+  "execucao": [
+    "Ler integralmente este JSON e identificar regras obrigatórias versus propostas.",
+    "Planejar arquitetura e produzir design com Higgsfield e ícones com Supericons.",
+    "Implementar motor de combate, estados, catálogo e testes unitários antes de integrar animações.",
+    "Implementar mapa, economia, desbloqueios, persistência e todas as telas.",
+    "Integrar assets e testar em desktop e mobile.",
+    "Entregar o projeto completo com instruções de execução em servidor estático, lista de dependências, decisões de integração e resultados reais dos testes."
+  ],
+  "aceitacao": [
+    "126 modelos únicos, todos jogáveis e aprimoráveis conforme catálogo; Raio Incandescente admite níveis ilimitados.",
+    "Elixir retorna a 3 após terminar com 0, 2 ou 4; custo X consome saldo e custo 0 funciona sem Elixir.",
+    "Chama 5 causa 15 antes da ação, resta 4 no fim; inimigo morto por Chama não age.",
+    "Ataque 12 com 2 Força, Fraqueza e alvo Vulnerável causa 15 antes de Barreira; com 6 Barreira perde 9 Vida.",
+    "Testar todas as cartas normais e aprimoradas, efeitos em área, múltiplos golpes, gatilhos, cópias, retenção, exaustão, Poderes, mão cheia e reembaralhamento.",
+    "Mapa tem três entradas e todas as rotas chegam ao boss; nenhum nó desconectado acessível; cada rota tem descanso e tesouro, existe rota sem elite.",
+    "Loja tem seis ofertas, duplicatas permitidas, transações atômicas; tesouro tem três distintas; descanso cura tudo; elite paga mais.",
+    "Vitórias desbloqueiam magos na ordem correta, derrota não desbloqueia.",
+    "Testar uma run completa por escola e registrar dificuldades de balanceamento, sem prometer que todos os testes passaram se não foram executados.",
+    "Interface sem emojis, com ícones Supericons e design efetivamente produzido com Higgsfield; sem botões falsos, assets quebrados ou erros no console."
+  ],
+  "fontes": {
+    "grimorio": "Wizard_Crawler_Grimorio.pdf, 52 páginas; catálogo extraído das páginas 14–44, regras e propostas nas páginas 4–11, 13, 22, 34 e 46–51.",
+    "curso": "Relatório Técnico - Curso GameDev Web.pdf, 3 páginas.",
+    "texto_integral_curso": [
+      {
+        "pagina": 1,
+        "texto": "RELATÓRIO TÉCNICO DE APRENDIZAGEM • CURSO DE EXTENSÃO\nGameDev Web: Desenvolvimento de Jogos 2D com\nHTML5, CSS3 e JavaScript\nDocente Responsável: Prof. Msc. Rodrigo Braga Tere  |  Escopo: Tecnologias Ensinadas e Conteúdo\nConsolidado até a Etapa Atual\nEste relatório sintetiza de forma direta e estruturada as tecnologias, ferramentas e competências\npráticas desenvolvidas ao longo das aulas compactadas do curso, cobrindo desde os fundamentos\nda programação web até a arquitetura modular de jogos 2D completos no navegador.\n1. Tecnologias, Ferramentas e APIs Ensinadas\nHTML5 (Estrutura e Semântica): marcação de páginas ( <!DOCTYPE html> , <header> ,\n<form> , <input> , <select> ), importação modular de scripts e definição da superfície gráfica\nvia elemento <canvas> .\nCSS3 (Estilização e Layout): controle de Box Model ( box-sizing: border-box ), alinhamento\ncom Flexbox, gradientes ( linear-gradient ), transições, pseudo-classes ( :hover ) e\nresponsividade básica de interfaces de jogo.\nJavaScript ES6+ (Lógica e Interatividade): manipulação do DOM ( getElementById ,\naddEventListener ), tratamento de eventos de formulário e teclado, manipulação dinâmica de\narrays e objetos literais.\nAPI HTML5 Canvas 2D: obtenção de contexto gráfico ( getContext('2d') ), sistema cartesiano\nem pixels, desenho vetorial e matricial, manipulação de estados de transformação ( save() ,\nrestore() , scale() ) e renderização sincronizada com o monitor via\nrequestAnimationFrame() .\nProgramação Orientada a Objetos (POO) em JS: modelagem de entidades por funções\nconstrutoras e compartilhamento eficiente de métodos em memória através de herança prototipal\n( prototype ).\nVisual Studio Code e Navegador: organização de projetos em diretórios especializados ( js/ ,\nimg/ , snd/ ) e depuração em tempo real.\nFerramentas de Arte 2D e Pixel Art: uso do LibreSprite (criação de sprites em camadas,\ntimeline quadro a quadro e exportação em .png  e .ase ), PixlrArt (edição de cenários com\ntransparência) e The Spriters Resource (referência de assets clássicos).\n2. O Que Foi Aprendido no Curso (Por Etapa)\nEtapa 1 — Fundamentos Web, Estilização e Eventos\nConstrução da estrutura base de aplicações web separando conteúdo (HTML5), apresentação\n(CSS3) e comportamento (JavaScript).\nCriação de telas iniciais e formulários de configuração de jogador com captura de eventos\n( submit ), prevenção de recarregamento ( preventDefault() ) e validação de entradas.\nGameDev Web • Relatório de Tecnologias e Conteúdo\nPage 1 of 3\n"
+      },
+      {
+        "pagina": 2,
+        "texto": "Etapa 2 — Desenho Geométrico e Coordenadas no Canvas 2D\nDomínio do sistema de coordenadas do <canvas> , com origem (0, 0)  no canto superior\nesquerdo, eixo X crescente para a direita e eixo Y crescente para baixo.\nRenderização de formas primitivas e caminhos complexos: retângulos ( fillRect , clearRect ),\narcos e círculos ( arc ), linhas e polígonos ( beginPath , moveTo , lineTo , stroke , fill ) e\ntextos ( fillText ), aplicados na construção de figuras compostas (barco a vela e bandeiras\ngeométricas).\nEtapa 3 — Carregamento de Imagens, Transformações e Game Loop\nCarregamento assíncrono de recursos gráficos ( new Image() , evento onload  e verificação\nimagem.complete ) e desenho com escala via drawImage() .\nIsolamento de transformações gráficas usando ctx.save()  e ctx.restore() , incluindo\nespelhamento horizontal de personagens ( ctx.scale(-1, 1) ).\nImplementação do ciclo principal de jogo (Game Loop) com requestAnimationFrame() ,\ndividindo cada quadro entre cálculo lógico ( atualizar() ) e renderização ( desenhar() ), além\nde reflexão de múltiplos objetos nas bordas da tela.\nEtapa 4 — Orientação a Objetos com Protótipos e Motor de Animação\nSubstituição de variáveis globais isoladas por classes reutilizáveis com funções construtoras e\nmétodos anexados ao prototype .\nDesenvolvimento do gerenciador central de animação ( Animacao ), responsável por armazenar\numa lista de sprites ativos ( novoSprite() ) e executar o loop contínuo ( ligar()  e\ndesligar() ).\nEtapa 5 — Controles de Teclado, Limites de Tela e Disparo\nCaptura precisa de entradas do jogador via keydown  e keyup  na classe Teclado ,\ndiferenciando teclas mantidas pressionadas (movimento contínuo nas setas ou WASD) de ações\núnicas ( disparou()  na barra de espaço).\nRestrição da área de movimentação dentro dos limites do <canvas>  com Math.max()  e\nMath.min() .\nCriação de projéteis dinâmicos ( Tiro  / Bola ) armazenados em arrays, com remoção\nautomática dos elementos que ultrapassam os limites da tela.\nEtapa 6 — Sprites, Pixel Art e Animação por Spritesheets\nProdução autoral de animações quadro a quadro no LibreSprite organizadas em camadas\n(corpo, detalhes, luzes, sombra) e exportadas como folhas de sprites (ex.: carro com rodas\ngirando e explosões).\nImplementação da classe Spritesheet  utilizando os 9 parâmetros de drawImage(img, sx, sy,\nsWidth, sHeight, dx, dy, dWidth, dHeight)  para realizar o recorte (clipping) preciso de\nlinhas e colunas da grade de animação.\nGameDev Web • Relatório de Tecnologias e Conteúdo\nPage 2 of 3\n"
+      },
+      {
+        "pagina": 3,
+        "texto": "Etapa 7 — Cenário Infinito, Inimigos, Colisões AABB e Jogo Final\nFundo com Rolagem Contínua (Scrolling): técnica de emenda vertical ( Fundo ) que desenha\nduas cópias sequenciais da mesma imagem ( posicaoEmenda ) para simular deslocamento infinito\nno cenário.\nInimigos Autônomos: criação de oponentes ( Ovni ) com movimentação vertical automática e\ngerenciamento de ciclo de vida.\nDetecção de Colisões (AABB): implementação do motor Colisor  baseado na interseção de\nretângulos alinhados aos eixos (Axis-Aligned Bounding Boxes), suportando múltiplas hitboxes por\nentidade, destruição de alvos, pontuação, estado de Game Over e extensão para Power-Ups\n(disparo duplo temporário).\n3. Arquitetura Modular Consolidada no Projeto\nArquivo / Módulo\nTecnologia / Padrão\nResponsabilidade no Jogo 2D\nanimacao.js\nrequestAnimationFrame\n/ POO\nExecuta o Game Loop, atualiza e redesenha\ntodos os sprites registrados e aciona a\nverificação de colisões.\nteclado.js\nEventos DOM\n( keydown / keyup )\nMapeia teclas pressionadas continuamente e\ndispara callbacks pontuais (como tiros).\ncolisor.js\nGeometria AABB / Arrays\nCompara pares de retângulos de colisão entre\nentidades ativas e notifica impactos.\nspritesheet.js\nCanvas drawImage\n(Clipping)\nCalcula coordenadas de linha/coluna e anima\nquadros recortados de uma folha de sprites.\nfundo.js\nCanvas 2D / Scrolling\nRenderiza o plano de fundo em loop vertical\ncontínuo por meio de duas cópias emendadas.\nnave.js , tiro.js ,\novni.js\nConstrutores e prototype\nEncapsulam estado, movimento, limites de tela,\nhitboxes e renderização do jogador, projéteis e\ninimigos.\nGameDev Web • Relatório de Tecnologias e Conteúdo\nPage 3 of 3\n"
+      }
+    ]
+  }
+}
