@@ -111,12 +111,7 @@ function cardHTML(
         ? 'sparkles'
         : WIZARDS[d.mago].icon;
   const preview = b && action === 'play' && d.type === 'Ataque';
-  const marked = selected === c.uid && action === 'play';
-  return `<${tag} class="card ${rare} ${marked ? 'selected' : ''}"
-      style="--cardaccent:${WIZARDS[d.mago].color}"
-      ${action === 'play' && d.target && alive(b).length > 1 ? `aria-pressed="${marked}"` : ''}
-      ${action ? `data-action="${action}" data-value="${esc(value)}" ${disabled ? 'aria-disabled="true"' : ''}` : ''}>
-    <div class="cardtitle">
+  const content = `<div class="cardtitle">
       <span>${esc(name)}</span>
       <span class="cardcost">${keywordSpan(co, d.custo === 'X' ? 'xcost' : 'energy')}</span>
     </div>
@@ -130,11 +125,18 @@ function cardHTML(
         : ''
     }
     <div class="carddesc">${keywordHTML(cardText(c))}</div>
-    <div class="cardfoot">${keywordHTML(footer || d.mago + special)}</div>
+    <div class="cardfoot">${keywordHTML(footer || d.mago + special)}</div>`;
+  const inHand = action === 'play';
+  const marked = inHand && selected === c.uid;
+  return `<${tag} class="card ${rare} ${marked ? 'selected' : ''}"
+      style="--cardaccent:${WIZARDS[d.mago].color}"
+      ${inHand && d.target ? `aria-pressed="${marked}"` : ''}
+      ${action ? `data-action="${action}" data-value="${esc(value)}" ${disabled ? 'aria-disabled="true"' : ''}` : ''}>
+    ${inHand ? `<div class="card-face">${content}</div>` : content}
   </${tag}>`;
 }
 function render() {
-  resetHandTilt();
+  handControls.reset();
   stopArenaMotion();
   hideKeyword();
   document.body.classList.toggle('reduced', profile.reduced);
@@ -252,7 +254,7 @@ function renderBattle() {
       const icon =
         enemy.kind === 7 ? 'crown' : enemy.kind >= 5 ? 'skull' : 'swords';
       return `<button class="entity enemy ${alive ? '' : 'dead'} ${target && alive ? 'selected' : ''}"
-      data-action="target" data-value="${enemy.slot}"
+      data-action="target" data-value="${enemy.slot}" data-name="${esc(enemy.name)}"
       ${!target || !alive || locked ? 'aria-disabled="true"' : ''} aria-label="Alvo ${esc(enemy.name)}">
       ${entityContent(b, enemy, intentHTML(b, enemy), icon)}
     </button>`;
@@ -281,8 +283,8 @@ function renderBattle() {
     : locked
       ? 'Resolvendo ação...'
       : target
-        ? `Selecione um inimigo para ${esc(CARDS[card.i].nome)}.`
-        : 'Selecione uma carta. Para Ataques direcionados, escolha o inimigo em seguida.';
+        ? `Escolha um alvo para ${esc(CARDS[card.i].nome)}. Use as setas ou Tab e confirme com Enter.`
+        : 'Arraste ataques e cartas com alvo até um inimigo. Solte as outras cartas sobre seu mago.';
   const hand = b.hand
     .map((c) => cardHTML(c, 'play', c.uid, locked || !canPlay(b, c), b))
     .join('');
@@ -297,13 +299,13 @@ function renderBattle() {
     </div>
     <div class="arena">
       <canvas id="arenaCanvas" width="1100" height="300" aria-hidden="true"></canvas>
-      <div class="entity player">${player}</div>${enemies}
+      <div class="entity player cast-zone">${player}</div>${enemies}
     </div>
     <div class="combatline">
       <div class="energyOrb">${ic('flask')}${keywordSpan(`${b.energy} / 3 Elixir`, 'energy')}</div>
       <div class="actions">${pileButtons}</div>${endButton}
     </div>
-    <div class="muted" aria-live="polite">${instruction}</div>
+    <div class="muted" id="hand-instruction" aria-live="polite">${instruction}</div>
     <div class="preview-target" aria-live="polite"></div>
     <div class="hand">${hand || '<div class="empty">Mão vazia.</div>'}</div>
     <div class="log" aria-label="Registro do combate">${log}</div>
@@ -388,7 +390,7 @@ function choose(list, label) {
 }
 function help() {
   openModal(
-    `<div class="sectionhead"><h3>Como jogar</h3>${btn('Fechar', 'close')}</div><p>Escolha uma das três entradas. Resolva a sala e siga apenas pelos caminhos ligados ao nó atual. Chegue ao boss final para desbloquear a escola seguinte.</p><p>Você tem 3 Elixir a cada turno. Clique em uma carta e, quando necessário, em um inimigo. Encerre o turno para permitir que os inimigos executem as intenções mostradas.</p><p>Atalhos: teclas 1–9 e 0 selecionam cartas da mão. Enter encerra o turno (fora dos botões). Esc cancela a seleção.</p><p>O dano dos Ataques na mão é calculado para o inimigo destacado. Passe o mouse, toque ou foque outro inimigo para mudar o alvo da prévia. O valor de Vida considera a Barreira; golpes aleatórios mostram a faixa possível. O texto do Grimório conserva os valores base.</p><p>Palavras coloridas têm explicação ao passar o mouse, tocar ou focar pelo teclado.</p>${Object.entries(
+    `<div class="sectionhead"><h3>Como jogar</h3>${btn('Fechar', 'close')}</div><p>Escolha uma das três entradas. Resolva a sala e siga pelos caminhos ligados ao nó atual. Chegue ao boss final para desbloquear a escola seguinte.</p><p>Você tem 3 Elixir a cada turno. Arraste ataques e cartas com alvo até um inimigo, mesmo quando houver apenas um. Ataques em área e aleatórios podem ser soltos sobre qualquer inimigo vivo. Para jogar as demais cartas, arraste até seu mago. Um deslize lateral no toque percorre a mão.</p><p>Para jogar pelo teclado, use 1–9 ou 0, ou Enter sobre uma carta. Se houver um alvo, escolha com as setas ou Tab e confirme com Enter. Esc cancela. Fora dos botões, Enter encerra o turno.</p><p>O dano dos Ataques na mão é calculado para o inimigo destacado. Passe o mouse, toque ou foque outro inimigo para mudar o alvo da prévia. A perda de Vida considera a Barreira. Golpes aleatórios mostram a faixa possível.</p><p>Palavras coloridas têm explicação ao passar o mouse, tocar ou focar pelo teclado.</p>${Object.entries(
       GLOSSARY
     )
       .map(
@@ -452,12 +454,33 @@ function completeBattle() {
     );
   }
 }
-async function useCard(c, e) {
-  const b = run.room.battle;
-  if (locked || !canPlay(b, c)) return;
+function handMode(card) {
+  const model = CARDS[card.i];
+  return model.target ? 'target' : model.type === 'Ataque' ? 'area' : 'cast';
+}
+function handAction(uid) {
+  const battle = currentBattle();
+  if (!battle || locked || modal.open) return null;
+  const card = battle.hand.find((item) => item.uid === uid);
+  return card && canPlay(battle, card)
+    ? { battle, card, mode: handMode(card) }
+    : null;
+}
+function playDroppedCard(uid, slot) {
+  const action = handAction(uid);
+  if (!action) return;
+  const { battle, card, mode } = action;
+  const enemy = alive(battle).find((item) => item.slot === slot);
+  if (mode === 'cast' ? slot !== null : !enemy) return;
+  useCard(card, mode === 'target' ? enemy : null, true);
+}
+async function useCard(c, e, fromDrop = false) {
+  const b = currentBattle();
+  if (locked || !b || !canPlay(b, c)) return;
+  if (CARDS[c.i].target && (!e || !alive(b).includes(e))) return;
   await runCombatAction(b, {
     previousHand: b.hand,
-    prepare: () => cardLaunch(c.uid),
+    prepare: () => (fromDrop ? pause(130) : cardLaunch(c.uid)),
     resolve: async () => {
       await play(run, b, c, e, choose);
       beep();
@@ -474,7 +497,7 @@ async function resolveEndTurn(b) {
     errorMessage: 'Erro ao resolver o turno.',
   });
 }
-async function dispatch(a, v) {
+async function dispatch(a, v, keyboard = false) {
   if (a === 'choice' && chooser) {
     let c = chooser;
     chooser = null;
@@ -482,7 +505,7 @@ async function dispatch(a, v) {
     c.resolve(c.list[Number(v)]);
     return;
   }
-  if (locked) return;
+  if (locked || handControls.inProgress()) return;
   const b = run?.room?.battle;
   switch (a) {
     case 'home':
@@ -512,28 +535,30 @@ async function dispatch(a, v) {
       }
       break;
     case 'play': {
-      let c = b?.hand.find((x) => x.uid === Number(v));
-      if (!c || !canPlay(b, c)) return;
-      if (CARDS[c.i].target) {
-        if (selected === c.uid) {
-          selected = null;
-          break;
-        }
-        if (alive(b).length === 1) {
-          await useCard(c, alive(b)[0]);
-          return;
-        }
-        selected = c.uid;
-      } else {
-        await useCard(c, null);
+      const action = handAction(Number(v));
+      if (!action) return;
+      const { card, mode } = action;
+      if (!keyboard) {
+        app.querySelector('#hand-instruction').textContent =
+          mode === 'cast'
+            ? 'Arraste esta carta até seu mago e solte para jogar.'
+            : 'Arraste esta carta até um inimigo e solte para jogar.';
         return;
       }
-      break;
+      if (mode !== 'target') {
+        await useCard(card, null);
+        return;
+      }
+      selected = card.uid;
+      render();
+      app.querySelector('.arena .enemy:not([aria-disabled])')?.focus();
+      return;
     }
     case 'target': {
-      let c = b?.hand.find((x) => x.uid === selected),
-        e = b?.enemies.find((x) => x.slot === Number(v));
-      if (c && e) {
+      if (!keyboard) return;
+      const c = b?.hand.find((x) => x.uid === selected);
+      const e = b && alive(b).find((x) => x.slot === Number(v));
+      if (c && e && handMode(c) === 'target') {
         previewSlot = e.slot;
         await useCard(c, e);
         return;
@@ -644,16 +669,40 @@ async function dispatch(a, v) {
 document.addEventListener('click', (e) => {
   let b = e.target.closest('[data-action]');
   if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true')
-    dispatch(b.dataset.action, b.dataset.value);
+    dispatch(b.dataset.action, b.dataset.value, e.detail === 0);
 });
 modal.addEventListener('cancel', (e) => {
   if (chooser) e.preventDefault();
 });
 document.addEventListener('keydown', (e) => {
   if (modal.open || locked || screen !== 'run' || !run?.room?.battle) return;
+  if (e.key === 'Escape' && handControls.cancel()) {
+    e.preventDefault();
+    return;
+  }
+  if (handControls.inProgress()) return;
   if (e.key === 'Escape' && selected !== null) {
+    const uid = selected;
     selected = null;
     render();
+    app.querySelector(`.hand .card[data-value="${uid}"]`)?.focus();
+    return;
+  }
+  if (
+    selected !== null &&
+    ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
+  ) {
+    const enemies = [
+      ...app.querySelectorAll('.arena .enemy:not([aria-disabled])'),
+    ];
+    if (enemies.length) {
+      e.preventDefault();
+      const step = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1;
+      const index = enemies.indexOf(document.activeElement);
+      enemies[
+        index < 0 ? 0 : (index + step + enemies.length) % enemies.length
+      ].focus();
+    }
     return;
   }
   if (['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) return;
@@ -663,8 +712,12 @@ document.addEventListener('keydown', (e) => {
   } else if (/^[0-9]$/.test(e.key)) {
     let b = run.room.battle,
       c = b.hand[e.key === '0' ? 9 : Number(e.key) - 1];
-    if (c) dispatch('play', c.uid);
+    if (c) dispatch('play', c.uid, true);
   }
 });
-const resetHandTilt = installHandMotion(app);
+const handControls = installHandControls(app, {
+  getMode: (uid) => handAction(uid)?.mode,
+  onTarget: setPreviewTarget,
+  onDrop: playDroppedCard,
+});
 render();

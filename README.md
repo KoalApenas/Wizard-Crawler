@@ -17,7 +17,7 @@ Abra `index.html` no navegador. Para manter o progresso entre sessões, use `npm
 
 - HTML semântico, CSS responsivo, JS ES6+ vanilla, Canvas 2D para cenário geométrico, SVGs funcionais, Web Audio API para sinal simples opcional.
 - `js/data.js` reúne os 126 modelos originais. `js/engine.js` resolve regras, mapa, instâncias, combate e economia. `js/main.js` monta as telas e controla navegação, teclado e persistência.
-- `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/motion.js` cuida do movimento da mão e da arena. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
+- `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/hand-controls.js` gerencia o arraste, e `js/motion.js` anima a arena. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
 - Tesla inicialmente disponível; Hefesto e Netuno desbloqueiam por vitória em ordem. Mapa com 12 camadas + boss, cada caminho garante descanso e tesouro; uma rota sem elite. Sala resolvida uma vez; checkpoints locais após ações. Nenhum ouro/cartas adquiridas passa para outra run.
 - Compra, descarte, exaustão, retenção, poderes, cartas copiadas, custo X, aprimoramentos e escolhas de cartas/alvos. Loja de seis ofertas e serviço de aprimoramento; descanso integral; tesouro de três modelos distintos. Bestiário e boss conforme propostas.
 
@@ -29,7 +29,8 @@ Abra `index.html` no navegador. Para manter o progresso entre sessões, use `npm
 
 ## Atualização 0.2.2 — cartas e combate
 
-- As cartas jogáveis na mão se inclinam conforme a posição do mouse e refletem um brilho que acompanha o ponteiro. A seleção funciona também por teclado e as cartas mantêm a rolagem horizontal no toque.
+- As cartas jogáveis são blocos com relevo, movimento de repouso, inclinação 3D e brilho holográfico que segue o mouse. Uma carta agarrada acompanha o ponteiro e volta à mão se for solta fora de um alvo válido.
+- Arraste ataques e cartas com alvo até um inimigo vivo, mesmo quando há um só. Ataques em área e aleatórios conservam seu efeito ao serem soltos sobre qualquer inimigo vivo. Solte as outras cartas sobre seu mago. No toque, deslize para o lado para percorrer a mão. Para jogar por teclado, escolha a carta com Enter ou 1–9/0 e confirme um eventual alvo com Enter.
 - Dano, Barreira, cura, poderes e estados recebem efeitos próprios no mago ou inimigo afetado. A arena tem partículas e luz em movimento no Canvas 2D com `requestAnimationFrame`. O ícone do menu, os retratos e as rotas disponíveis têm animações discretas.
 - A opção **Reduzir animações** e a preferência do sistema desativam o movimento. Vida, estados e registro do combate continuam visíveis.
 - Referências de movimento [balatro-cards-effect-css](https://github.com/suniimartens/balatro-cards-effect-css) e [Balatro Feel](https://github.com/mixandjam/balatro-feel).

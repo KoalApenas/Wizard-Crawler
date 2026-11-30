@@ -54,6 +54,8 @@ test('Descrições das cartas e glossário por mouse, teclado e toque', async t 
   const card = page.locator('.hand .card');
   const vulnerable = card.locator('.carddesc [data-keyword=vulnerable]');
   assert.equal(await card.getAttribute('aria-disabled'), 'true');
+  await vulnerable.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise(requestAnimationFrame));
   await vulnerable.hover();
   assert(await tooltip.isVisible());
   await vulnerable.click({ force: true });

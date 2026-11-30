@@ -6,9 +6,10 @@ npm test
 A simulação com seed 12345 manteve os resultados da versão anterior.
 
 npm run test:browser
-5 testes no Chromium. Fluxo desktop e mobile, glossário, retomada
-após recarga, HTML autocontido, inclinação da mão, teclado, toque,
-efeitos nos dois lados do combate e redução de movimento.
+7 testes no Chromium. Fluxo desktop e mobile, glossário, retomada
+após recarga e HTML autocontido. Inclinação 3D, bloco seguindo o
+ponteiro, arraste para alvo único e entre vários inimigos, cancelamento
+sem gasto de Elixir, rolagem por toque, teclado e redução de movimento.
 
 npm run build
 HTML autocontido gerado. A versão fonte e a distribuição abriram

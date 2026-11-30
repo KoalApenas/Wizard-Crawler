@@ -1,0 +1,395 @@
+/* Move the face independently of its button so the hand keeps stable hit areas. */
+#hand-instruction {
+  padding: 7px 10px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 62%, #52627b);
+  background: linear-gradient(90deg, #26344c78, transparent 78%);
+  color: #d9e4f2;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.battle.is-dragging #hand-instruction {
+  border-color: #f4ca83;
+  background: linear-gradient(90deg, #6b4d285e, transparent 78%);
+  color: #ffedc4;
+  font-weight: 600;
+}
+
+.hand {
+  gap: 16px;
+  padding: 40px 14px 24px;
+  scrollbar-color: #647493 #101827;
+  scrollbar-width: thin;
+}
+
+.hand > .card,
+.hand-card-ghost.card {
+  --foil-color: var(--cardaccent, var(--accent));
+  --card-rim: color-mix(in srgb, var(--foil-color) 55%, #e2c38f);
+  justify-content: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.hand > .card {
+  flex-basis: 176px;
+  width: 176px;
+  min-height: 228px;
+  outline: 0;
+  transform: none;
+  transition: opacity 0.16s ease;
+}
+
+.hand > .card:is(:hover, :focus-visible, .selected, .is-tilting) {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.hand > .card:not(.card-playing, .card-discarding, .card-drawn) {
+  transform: none !important;
+}
+
+.hand > .card::after,
+.hand-card-ghost.card::after {
+  display: none;
+}
+
+.hand > .card.rare,
+.hand-card-ghost.rare {
+  --card-rim: #f1cd8b;
+}
+
+.hand > .card.uncommon,
+.hand-card-ghost.uncommon {
+  --card-rim: color-mix(in srgb, var(--foil-color) 35%, #c2b3fa);
+}
+
+.hand > .card:not([aria-disabled='true']) {
+  cursor: grab;
+  touch-action: pinch-zoom;
+  user-select: none;
+}
+
+.hand > .card:not([aria-disabled='true']):active,
+.battle.is-dragging .hand > .card:not([aria-disabled='true']) {
+  cursor: grabbing;
+}
+
+.hand > .card .card-face,
+.hand-card-ghost .card-face {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--card-rim);
+  border-radius: 9px;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--foil-color) 30%, transparent),
+      transparent 64%
+    ),
+    linear-gradient(142deg, #253047 0%, #151d2f 32%, #0e1625 77%, #20263a);
+  box-shadow:
+    inset 0 0 0 2px #0a101d,
+    inset 0 0 0 3px color-mix(in srgb, var(--card-rim) 37%, transparent),
+    0 2px 0 color-mix(in srgb, var(--card-rim) 56%, #121929),
+    0 4px 0 #0a101d,
+    0 9px 13px #0009;
+  pointer-events: none;
+}
+
+.hand > .card .card-face {
+  transform: perspective(620px) translateY(var(--face-lift, 0px))
+    rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    rotate(var(--face-lean, 0deg)) scale(var(--face-scale, 1));
+  transform-origin: 50% 58%;
+  transition:
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.22, 1),
+    box-shadow 0.22s ease;
+}
+
+.hand > .card .card-face .keyword {
+  pointer-events: auto;
+}
+
+.hand .card-face .cardtitle > span:first-child,
+.hand-card-ghost .cardtitle > span:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.hand .card-face .cardart,
+.hand-card-ghost .cardart {
+  height: 58px;
+  border-radius: 4px;
+  border-color: color-mix(in srgb, var(--card-rim) 48%, transparent);
+  background:
+    radial-gradient(
+      circle,
+      transparent 0 18px,
+      color-mix(in srgb, var(--card-rim) 45%, transparent) 19px,
+      transparent 20px 24px,
+      color-mix(in srgb, var(--foil-color) 35%, transparent) 25px,
+      transparent 26px
+    ),
+    repeating-linear-gradient(
+      135deg, transparent 0 7px, #c8d6fa0f 8px, transparent 9px 16px
+    ),
+    radial-gradient(
+      ellipse, color-mix(in srgb, var(--foil-color) 37%, #162137), #101727 72%
+    );
+  box-shadow: inset 0 0 6px #0008;
+}
+
+.hand .card-face .cardart svg,
+.hand-card-ghost .cardart svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--foil-color) 55%, transparent));
+}
+
+/* Separate the pointer glint from the moving foil bands. */
+.hand .card-face::after,
+.hand-card-ghost .card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    radial-gradient(
+      ellipse at var(--shine-x, 46%) var(--shine-y, 33%),
+      #fff5dc8c,
+      color-mix(in srgb, var(--foil-color) 47%, transparent) 22%,
+      transparent 60%
+    ),
+    repeating-linear-gradient(
+      120deg,
+      transparent 0 16%,
+      #6adecc42 22%,
+      #f4a7d95c 27%,
+      #f7dc925c 32%,
+      #b8a7ff47 37%,
+      transparent 46% 66%
+    ),
+    linear-gradient(112deg, transparent 26%, #ffffff65 48%, transparent 70%);
+  background-size: 100% 100%, 185% 200%, 220% 100%;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(#000, #000 42%, #0006 63%, #0003);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.hand > .card:nth-child(5n + 1) {
+  --rest-lean: -2deg;
+}
+
+.hand > .card:nth-child(5n + 2) {
+  --rest-lean: -1deg;
+  --idle-delay: -1.2s;
+}
+
+.hand > .card:nth-child(5n + 3) {
+  --idle-delay: -2.3s;
+}
+
+.hand > .card:nth-child(5n + 4) {
+  --rest-lean: 1deg;
+  --idle-delay: -3.5s;
+}
+
+.hand > .card:nth-child(5n) {
+  --rest-lean: 2deg;
+  --idle-delay: -4.3s;
+}
+
+.hand > .card:not(
+  .selected,
+  :focus-visible,
+  .is-tilting,
+  .is-drag-source,
+  .card-playing,
+  .card-discarding,
+  .card-drawn,
+  [aria-disabled='true']
+) .card-face {
+  --face-lean: var(--rest-lean, 0deg);
+  animation: hand-levitate 5.1s ease-in-out var(--idle-delay, 0s) infinite;
+}
+
+.hand > .card:is(.selected, :focus-visible, .is-tilting):not([aria-disabled='true']) {
+  z-index: 5;
+}
+
+.hand > .card:is(.selected, :focus-visible):not([aria-disabled='true']) .card-face {
+  --face-lift: -9px;
+  --face-scale: 1.045;
+  border-color: #f6ddae;
+}
+
+.hand > .card:focus-visible .card-face {
+  outline: 2px solid #f6ddae;
+  outline-offset: 3px;
+}
+
+.hand > .card.is-tilting:not([aria-disabled='true']) .card-face {
+  --face-lift: -13px;
+  --face-scale: 1.09;
+  border-color: color-mix(in srgb, var(--card-rim) 74%, #fff5dc);
+  box-shadow:
+    inset 0 0 0 2px #121929,
+    inset 0 0 0 3px color-mix(in srgb, var(--card-rim) 62%, transparent),
+    0 3px 0 var(--card-rim),
+    0 6px 0 #121929,
+    0 15px 24px #000d,
+    0 0 19px color-mix(in srgb, var(--foil-color) 37%, transparent);
+  transition-duration: 0.12s;
+}
+
+.hand > .card:is(.selected, .is-tilting, :focus-visible):not([aria-disabled='true']) .card-face::after,
+.hand-card-ghost .card-face::after {
+  opacity: 0.82;
+  animation: hand-foil 2.8s ease-in-out infinite alternate;
+}
+
+.hand > .card.is-drag-source {
+  opacity: 0.26;
+}
+
+.hand-card-ghost.card {
+  position: fixed;
+  z-index: 60;
+  min-height: 0;
+  margin: 0;
+  max-width: none;
+  transform: none;
+  transition: none;
+}
+
+.hand-card-ghost,
+.hand-card-ghost * {
+  pointer-events: none;
+  user-select: none;
+}
+
+.hand-card-ghost .card-face {
+  transform: perspective(660px) translateY(-13px)
+    rotate(var(--drag-angle, 0deg)) scale(1.12);
+  transition: transform 0.09s ease-out;
+  box-shadow:
+    inset 0 0 0 2px #151b2c,
+    inset 0 0 0 3px var(--card-rim),
+    0 3px 0 var(--card-rim),
+    0 6px 0 #101626,
+    0 24px 35px #000e,
+    0 0 22px color-mix(in srgb, var(--foil-color) 55%, transparent);
+}
+
+.battle.is-dragging .arena {
+  border-color: #c5a96e;
+}
+
+.arena .entity.is-drop-eligible {
+  --drop-glow: #f4ca83;
+  cursor: grabbing;
+  outline: 2px dashed var(--drop-glow);
+  outline-offset: 2px;
+  border-color: var(--drop-glow);
+  background:
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--drop-glow) 22%, transparent),
+      transparent 73%
+    ),
+    linear-gradient(0deg, #151b2e, #172239a8);
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--drop-glow) 25%, transparent);
+}
+
+.arena .cast-zone.is-drop-eligible {
+  --drop-glow: color-mix(in srgb, var(--accent) 64%, #e4fff3);
+}
+
+.arena .entity.is-drop-target {
+  z-index: 2;
+  outline-style: solid;
+  background-color: #394251;
+  box-shadow:
+    inset 0 0 17px color-mix(in srgb, var(--drop-glow) 50%, transparent),
+    0 0 21px color-mix(in srgb, var(--drop-glow) 48%, transparent);
+}
+
+.arena .entity.is-drop-target .portrait {
+  border-color: var(--drop-glow);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--drop-glow) 54%, transparent);
+}
+
+@keyframes hand-levitate {
+  0%, 100% {
+    translate: 0 1px;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes hand-foil {
+  from {
+    background-position: 0 0, 5% 80%, 0 0;
+  }
+  to {
+    background-position: 0 0, 92% 18%, 100% 0;
+  }
+}
+
+@media (max-width: 700px) {
+  #hand-instruction {
+    min-height: calc(2.8em + 14px);
+  }
+
+  .hand {
+    gap: 11px;
+    padding: 24px 8px 18px;
+  }
+
+  .hand > .card {
+    flex-basis: 150px;
+    width: 150px;
+  }
+
+  .hand > .card .card-face,
+  .hand-card-ghost .card-face {
+    padding: 9px;
+  }
+
+  .hand .card-face .cardart,
+  .hand-card-ghost .cardart {
+    height: 50px;
+  }
+
+  .hand-card-ghost .card-face {
+    transform: translateY(-8px) rotate(var(--drag-angle, 0deg)) scale(1.07);
+  }
+}
+
+.reduced :is(.hand, .hand-card-ghost) .card-face,
+.reduced :is(.hand, .hand-card-ghost) .card-face::after {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.hand, .hand-card-ghost) .card-face,
+  :is(.hand, .hand-card-ghost) .card-face::after {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

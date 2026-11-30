@@ -4,8 +4,8 @@ const { version } = require('./package.json');
 
 function buildHtml() {
   const html = readFileSync(join(__dirname, 'index.html'), 'utf8');
-  const stylesheet = /<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*\bhref=["'](css\/[^"']+\.css)["'][^>]*>/gi;
-  const script = /<script\s+src=["'](js\/[^"']+\.js)["']\s*>\s*<\/script>/gi;
+  const stylesheet = /<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*\bhref=["'](css\/[^"'?]+\.css)(?:\?[^"']*)?["'][^>]*>/gi;
+  const script = /<script\s+src=["'](js\/[^"'?]+\.js)(?:\?[^"']*)?["']\s*>\s*<\/script>/gi;
   const inline = (tag, file) =>
     '<' + tag + '>\n' + readFileSync(join(__dirname, file), 'utf8') + '\n</' + tag + '>';
 

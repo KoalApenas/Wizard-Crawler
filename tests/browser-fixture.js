@@ -50,4 +50,24 @@ async function enterFirstBattle(page) {
   await page.locator('.node.available').first().click();
 }
 
-module.exports = { startGame, desktop, mobile, screenshot, enterFirstBattle };
+async function centerOf(element) {
+  const bounds = await element.boundingBox();
+  assert(bounds, 'O elemento precisa estar visível para receber entrada do ponteiro.');
+  return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+}
+
+async function grabCard(page, card) {
+  await card.scrollIntoViewIfNeeded();
+  const point = await centerOf(card);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+}
+
+async function dragCard(page, card, target) {
+  await grabCard(page, card);
+  const point = await centerOf(target);
+  await page.mouse.move(point.x, point.y, { steps: 12 });
+  await page.mouse.up();
+}
+
+module.exports = { startGame, desktop, mobile, screenshot, enterFirstBattle, centerOf, grabCard, dragCard };

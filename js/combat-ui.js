@@ -19,7 +19,7 @@ function setPreviewTarget(el) {
   let slot = Number(el.dataset.value);
   if (previewSlot === slot || !alive(b).some((e) => e.slot === slot)) return;
   previewSlot = slot;
-  refreshDamagePreviews();
+  return refreshDamagePreviews();
 }
 function describePreview(p) {
   if (p.random) {

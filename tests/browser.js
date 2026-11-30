@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { buildHtml } = require('../build.js');
-const { startGame, desktop, mobile, screenshot, enterFirstBattle } = require('./browser-fixture.js');
+const { startGame, desktop, mobile, screenshot, enterFirstBattle, dragCard } = require('./browser-fixture.js');
 
 test('Menu, mapa, combate, grimório e checkpoint em Chromium desktop e mobile', async t => {
   const openPage = await startGame(t);
@@ -18,9 +18,7 @@ test('Menu, mapa, combate, grimório e checkpoint em Chromium desktop e mobile',
   assert.equal(await play.count(), 5);
   await screenshot(page, 'desktop');
 
-  await play.first().click();
-  const selected = page.locator('.enemy.selected:not([aria-disabled="true"])');
-  if (await selected.count()) await selected.first().click();
+  await dragCard(page, play.first(), page.locator('.arena .enemy:not(.dead)').first());
   await page.waitForFunction(() => !locked);
   assert.match(await energy.innerText(), /^[12] /);
 
