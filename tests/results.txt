@@ -1,4 +1,4 @@
-Wizard Crawler 0.3.2
+Wizard Crawler 0.3.3
 
 npm test
 265 verificações do motor, incluindo 100 mapas e 252 versões de cartas.
@@ -7,10 +7,12 @@ Na simulação com seed 12345, as três escolas venceram. A vida restante
 foi 50, 40 e 51 para Tesla, Hefesto e Netuno, respectivamente.
 
 npm run test:browser
-22 testes no Chromium. Incluem rolagem automática apenas quando há
-excesso de texto, ciclo de ida e volta, pausa após arraste, leitura
-manual, movimento reduzido e manutenção da prévia de dano e do glossário.
-Também cobrem áudio, loja, tesouro, arraste de cartas e retomada da partida.
+26 testes no Chromium. A suíte verifica ataques das três escolas, Brasa Viva,
+brilho no alvo, dano parcial e bloqueio total. O posicionamento dos dois
+lados foi conferido com um e três inimigos em quatro tamanhos de tela.
+Os testes também cobrem a rolagem da descrição ao passar o mouse,
+movimento reduzido, prévia de dano, glossário, áudio, loja, tesouro,
+arraste de cartas e retomada da partida.
 
 npm run build
 HTML autocontido gerado. A distribuição inclui os nove arquivos de

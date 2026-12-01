@@ -1,4 +1,4 @@
-# Wizard Crawler — 0.3.2
+# Wizard Crawler — 0.3.3
 
 Roguelike deckbuilder em português. Projeto estático, sem dependências de execução ou backend. O grimório complementa a especificação em `specification.json`.
 
@@ -6,7 +6,7 @@ Roguelike deckbuilder em português. Projeto estático, sem dependências de exe
 
 Jogue no [GitHub Pages](https://koalapenas.github.io/Wizard-Crawler/) ou abra `index.html` no navegador. Para manter o progresso local entre sessões, use `npm start` na pasta do projeto e visite `http://127.0.0.1:8000`. O jogo funciona com HTML, CSS e JavaScript nativo. O Node.js é usado nas ferramentas de desenvolvimento.
 
-`npm run build` gera `Wizard_Crawler_v032.html` na pasta acima do projeto. O arquivo reúne o jogo e os áudios em um único HTML que funciona offline.
+`npm run build` gera `Wizard_Crawler_v033.html` na pasta acima do projeto. O arquivo reúne o jogo e os áudios em um único HTML que funciona offline.
 
 ## Testes
 
@@ -19,6 +19,11 @@ Jogue no [GitHub Pages](https://koalapenas.github.io/Wizard-Crawler/) ou abra `i
 - `js/data.js` reúne os 126 modelos originais. `js/engine.js` resolve regras, mapa, instâncias, combate e economia. `js/main.js` monta as telas e controla navegação, teclado e persistência.
 - `js/combat-ui.js` apresenta a prévia e os eventos do combate. `js/hand-controls.js` gerencia o arraste, `js/motion.js` anima a arena e `js/audio.js` reproduz os arquivos de `audios/`. `css/` contém estilos e efeitos visuais. `tests/` contém os testes do motor e do navegador.
 - Tesla começa disponível. As vitórias desbloqueiam Hefesto e Netuno em ordem. Cada mapa novo tem 20 andares incluindo o boss, com ao menos um descanso e um tesouro em cada rota e uma rota sem elite. O navegador salva o andamento da expedição.
+
+## Atualização 0.3.3
+
+- O mago ocupa o lado esquerdo da arena e os inimigos se agrupam à direita. Cada ataque atravessa o cenário até o alvo com os raios de Tesla, as chamas de Hefesto ou a água de Netuno. Feitiços ofensivos como Brasa Viva também mostram o elemento da escola.
+- Quem recebe um estado brilha na cor correspondente. Quando o jogador perde Vida, o fundo do combate fica vermelho por um instante. Um golpe totalmente absorvido pela Barreira mantém o efeito de escudo.
 
 ## Atualização 0.3.2
 

@@ -1,3 +1,60 @@
+.arena .entity.fx-status-glow::before {
+  --glow: var(--status-glow, #f5d58d);
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  pointer-events: none;
+  border: 2px solid var(--glow);
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--glow) 17%, transparent),
+    transparent 75%
+  );
+  box-shadow:
+    inset 0 0 15px color-mix(in srgb, var(--glow) 42%, transparent),
+    0 0 18px color-mix(in srgb, var(--glow) 66%, transparent);
+  animation: entity-status-glow 0.62s ease-out both;
+}
+
+.battle.fx-player-damage::before,
+.battle.fx-player-damage > .arena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: player-damage-wash 0.55s ease-out both;
+}
+
+.battle.fx-player-damage::before {
+  z-index: -1;
+  background: radial-gradient(ellipse at 15% 46%, #98291c65, #4c170e2b 76%);
+}
+
+.battle.fx-player-damage > .arena::before {
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 14% 58%, #b7291ab3, #821e167d 58%, #4c170f36),
+    linear-gradient(0deg, #8b29195c, transparent 62%);
+  box-shadow: inset 0 0 26px #b12c237a;
+}
+
+@keyframes entity-status-glow {
+  0% { opacity: 0.35; }
+  18% { opacity: 1; }
+  52% { opacity: 0.82; }
+  100% { opacity: 0; }
+}
+
+@keyframes player-damage-wash {
+  0% { opacity: 0.3; }
+  15% { opacity: 1; }
+  50% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
 .combat-impact {
   position: absolute;
   inset: 0;
@@ -146,6 +203,9 @@
   }
 }
 
+.reduced .arena .entity.fx-status-glow::before,
+.reduced .battle.fx-player-damage::before,
+.reduced .battle.fx-player-damage > .arena::before,
 .reduced .combat-impact {
   display: none;
 }

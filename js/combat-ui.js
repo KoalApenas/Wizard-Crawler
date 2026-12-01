@@ -262,10 +262,16 @@ function impactFX(el, kind, color, status) {
   portrait.append(burst);
   setTimeout(() => burst.remove(), 520);
 }
+function glowEntity(el, color) {
+  if (!el) return;
+  el.style.setProperty('--status-glow', color);
+  restartFX(el, 'fx-status-glow');
+}
 function statusFX(g, i = 0) {
   let el = fxEntity(g.key),
     color = GLOSSARY[g.k]?.color || '#d8c68c';
   if (!el) return;
+  glowEntity(el, color);
   let portrait = el.querySelector('.portrait');
   portrait.style.setProperty('--fx-color', color);
   restartFX(portrait, 'fx-status');
@@ -275,12 +281,14 @@ function statusFX(g, i = 0) {
 function healFX(heal) {
   const el = fxEntity(heal.key);
   const color = '#9ee6a5';
+  glowEntity(el, color);
   impactFX(el, 'heal', color);
   floatFX(el, `+${heal.delta} Vida`, color);
 }
 function powerFX(count) {
   const el = fxEntity('player');
   const color = GLOSSARY.power.color;
+  glowEntity(el, color);
   restartFX(el?.querySelector('.portrait'), 'fx-cast');
   impactFX(el, 'power', color);
   floatFX(
@@ -316,7 +324,7 @@ function combatSounds(event) {
     sounds.push('status');
   return sounds;
 }
-async function playVisuals(events) {
+async function playVisuals(events, playedCard) {
   if (reducedMotion()) {
     for (const sound of new Set(events.flatMap(combatSounds)))
       gameAudio.play(sound);
@@ -324,41 +332,46 @@ async function playVisuals(events) {
   }
   const tempo = Math.min(1, 14 / Math.max(14, events.length));
   const paced = (ms) => pause(Math.max(35, ms * tempo));
+  const mage = run.mage;
+  // A card can both strike and apply a state. Give each direct hit its own
+  // trajectory, and also show a cast for targets reached only by a spell.
+  const struckTargets = new Set(
+    events
+      .filter((event) => event.attack && event.source === 'player')
+      .map((event) => event.target)
+  );
   for (let event of events) {
-    if (event.type !== 'damage')
-      combatSounds(event).forEach((sound) => gameAudio.play(sound));
-    if (event.type === 'enemyTurn') {
-      await turnBanner('Turno dos inimigos');
-      continue;
-    }
-    if (event.type === 'enemyAction') {
-      if (event.kind !== 'attack') {
-        let el = fxEntity(event.source);
-        restartFX(el?.querySelector('.portrait'), 'fx-cast');
-        await paced(140);
+    if (playedCard && event.type === 'change') {
+      for (const { key, k } of event.gains) {
+        if (key === 'player' || struckTargets.has(key)) continue;
+        if (!['flame', 'vulnerable', 'weak', 'inertia'].includes(k)) continue;
+        playArenaElement(mage, fxEntity('player'), fxEntity(key));
+        struckTargets.add(key);
       }
-      patchCombat(event.snap);
-      continue;
     }
-    if (event.type === 'turn') {
-      patchCombat(event.snap);
-      for (let [i, g] of event.gains.entries()) statusFX(g, i);
-      await turnBanner(`Seu turno · ${event.snap.turn}`);
-      continue;
+    if (event.type === 'enemyAction' && event.kind !== 'attack') {
+      restartFX(fxEntity(event.source)?.querySelector('.portrait'), 'fx-cast');
+      await paced(140);
     }
-    if (event.type === 'damage') {
-      let source = event.source && fxEntity(event.source),
-        target = fxEntity(event.target);
-      if (event.attack && source && source !== target) {
+    if (event.attack && event.source !== event.target) {
+      const source = fxEntity(event.source);
+      if (source) {
+        if (event.source === 'player')
+          playArenaElement(mage, source, fxEntity(event.target));
         restartFX(
           source.querySelector('.portrait'),
           event.source === 'player' ? 'fx-lunge-right' : 'fx-lunge-left'
         );
         await paced(115);
       }
-      patchCombat(event.snap);
-      combatSounds(event).forEach((sound) => gameAudio.play(sound));
+    }
+    patchCombat(event.snap);
+    combatSounds(event).forEach((sound) => gameAudio.play(sound));
+    if (event.type === 'damage') {
+      const target = fxEntity(event.target);
       if (event.loss > 0) {
+        if (event.target === 'player')
+          restartFX(target?.closest('.battle'), 'fx-player-damage');
         // Chama é o golpe não ofensivo que tem a própria entidade como origem.
         const burn = event.source === event.target && !event.attack;
         const color = burn ? GLOSSARY.flame.color : '#ff9b90';
@@ -379,15 +392,16 @@ async function playVisuals(events) {
       if (!event.loss && !event.blocked && event.damage === 0)
         floatFX(target, '0 dano', '#aeb8cb');
       if (target?.classList.contains('dead')) restartFX(target, 'fx-defeat');
-      for (let [i, g] of event.gains.entries()) statusFX(g, i + 1);
-      await paced(310);
-      continue;
     }
-    patchCombat(event.snap);
-    for (let [i, g] of event.gains.entries()) statusFX(g, i);
+    for (let [i, g] of event.gains.entries())
+      statusFX(g, event.type === 'damage' ? i + 1 : i);
     for (let h of event.heals) healFX(h);
     if (event.newPowers) powerFX(event.newPowers);
-    if (event.gains.length || event.heals.length) await paced(340);
+    if (event.type === 'enemyTurn') await turnBanner('Turno dos inimigos');
+    else if (event.type === 'turn')
+      await turnBanner(`Seu turno · ${event.snap.turn}`);
+    else if (event.type === 'damage') await paced(310);
+    else if (event.gains.length || event.heals.length) await paced(340);
     else if (event.newPowers) await paced(180);
   }
   await pause(220);
@@ -430,7 +444,7 @@ async function discardHand(b) {
 }
 async function runCombatAction(
   b,
-  { previousHand, prepare, resolve, errorMessage }
+  { previousHand, prepare, resolve, errorMessage, playedCard = false }
 ) {
   locked = true;
   selected = null;
@@ -446,7 +460,7 @@ async function runCombatAction(
     }
     run.hp = b.p.hp;
     save();
-    await playVisuals(recording.events);
+    await playVisuals(recording.events, playedCard);
   } catch (err) {
     console.error(err);
     notify(errorMessage);

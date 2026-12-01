@@ -300,6 +300,8 @@ body {
   --battle-arena-height: clamp(152px, 33dvh, 323px);
   --battle-card-height: clamp(168px, 34dvh, 270px);
   display: grid;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(96px, var(--battle-arena-height)) auto auto auto var(--battle-card-height) auto auto;
@@ -333,10 +335,17 @@ body {
 .battle .arena {
   min-height: 0;
   padding: clamp(4px, 1.5dvh, 13px) clamp(4px, 1.2vw, 14px);
-  gap: clamp(4px, 2vw, 34px);
+  gap: clamp(4px, 1.35vw, 18px);
   align-items: center;
-  justify-content: center;
   overflow: clip;
+}
+
+.battle .arena > .player {
+  margin-inline-end: auto;
+}
+
+.battle .arena > .player + .enemy {
+  margin-inline-start: clamp(6px, 2vw, 16px);
 }
 
 .battle .arena .entity {
@@ -388,11 +397,19 @@ body {
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 1000px) and (min-height: 521px) {
+  .battle .arena:has(> .enemy + .enemy + .enemy) > .enemy {
+    max-inline-size: min(206px, 17.2vw);
+  }
+}
+
 @media (min-width: 900px) and (min-height: 670px) {
   .battle {
     align-content: safe center;
   }
+}
 
+@media (min-width: 1100px) and (min-height: 720px) {
   .battle .arena .entity {
     gap: 6px;
     padding: 10px 12px;
