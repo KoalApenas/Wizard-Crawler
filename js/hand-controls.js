@@ -62,7 +62,7 @@ function installHandControls(
     if (target?.matches('.enemy')) {
       Promise.resolve(onTarget(target)).then(() => {
         if (gesture !== drag || drag.target !== target) return;
-        for (const selector of ['.damage-preview', '.carddesc']) {
+        for (const selector of ['.damage-preview', '.carddesc-text']) {
           const source = drag.card.querySelector(selector);
           const clone = drag.ghost.querySelector(selector);
           if (source && clone) clone.innerHTML = source.innerHTML;
@@ -171,6 +171,7 @@ function installHandControls(
   }
 
   container.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('[data-marquee-grip]')) return;
     const card = event.target.closest(cardSelector);
     if (!card || !event.isPrimary || event.button !== 0 || gesture) return;
     const uid = Number(card.dataset.value);

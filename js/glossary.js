@@ -335,5 +335,8 @@ document.addEventListener(
   },
   true
 );
-document.addEventListener('scroll', hideKeyword, true);
+document.addEventListener('scroll', (event) => {
+  if (event.target.matches?.('.carddesc-viewport') && !event.target.contains(activeKeyword)) return;
+  hideKeyword();
+}, true);
 window.addEventListener('resize', hideKeyword);

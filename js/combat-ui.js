@@ -79,7 +79,7 @@ async function refreshDamagePreviews() {
         out.dataset.target = String(target.slot);
         // Simple direct attacks replace their printed per-hit damage. Formula-based and AoE
         // descriptions retain their formula/base text, with the real calculated value above.
-        let desc = el.querySelector('.carddesc'),
+        let desc = el.querySelector('.carddesc-text'),
           text = cardText(c),
           m =
             SIMPLE_DAMAGE.has(c.i) && p.perHit !== null

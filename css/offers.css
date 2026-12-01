@@ -70,6 +70,7 @@
 .offer-card .cardtitle {
   gap: 2px;
   align-items: flex-start;
+  min-block-size: 0;
 }
 
 .offer-card .cardtitle > span:first-child {
@@ -133,7 +134,12 @@
 
 @media (max-width: 760px), (max-height: 540px) {
   .offer-card .carddesc {
-    display: none;
+    font-size: clamp(9px, 2.1vmin, 11px);
+    line-height: 1.3;
+    padding-block-start: 2px;
+  }
+  .offer-card .cardart {
+    flex: 0 1 clamp(16px, 5dvh, 32px);
   }
   .offer-card .cardtitle {
     font-size: clamp(9px, 2.5vmin, 13px);
@@ -143,6 +149,10 @@
   }
   .offer-card .cardfoot {
     font-size: clamp(8px, 2vmin, 11px);
+    margin-block-start: 3px;
+  }
+  .offer-card .card-bonus {
+    display: none;
   }
   .offer-card .cardcost {
     font-size: max(9px, 2.1vmin);
@@ -150,17 +160,13 @@
 }
 
 @media (max-width: 430px), (max-height: 390px) {
-  .offer-card .cardtitle {
-    display: block;
-  }
-  .offer-card .cardcost {
-    float: inline-end;
-  }
   .offer-card .cardtype {
     display: none;
   }
   .offer-card .cardfoot {
     white-space: normal;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
   }
   .offer-inspect {
     inline-size: 16px;
@@ -169,5 +175,14 @@
   }
   .offer-card .cardart {
     margin-block: 2px;
+  }
+}
+
+@media (max-height: 390px) {
+  .offer-card .card-face {
+    padding: 3px;
+  }
+  .offer-card .cardart {
+    display: none;
   }
 }

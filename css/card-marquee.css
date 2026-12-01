@@ -1,0 +1,63 @@
+.carddesc {
+  display: flex;
+  position: relative;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.carddesc-viewport {
+  flex: 1;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding-inline-end: 14px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  scroll-behavior: auto;
+  overflow-wrap: anywhere;
+}
+
+.carddesc-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.is-marquee .carddesc-viewport {
+  pointer-events: auto;
+}
+
+.carddesc-grip {
+  display: none;
+  position: absolute;
+  inset-block: 3px 0;
+  inset-inline-end: 0;
+  inline-size: 12px;
+  place-items: center;
+  border-inline-start: 1px solid currentColor;
+  color: #afbdd1;
+  font:
+    11px/1 system-ui,
+    sans-serif;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.is-marquee .carddesc-grip {
+  display: grid;
+}
+
+.carddesc-grip:focus-visible {
+  color: #f6ddae;
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+.hand-card-ghost .carddesc-grip {
+  display: none;
+}
+
+.hand .cardfoot,
+.paged-grid .cardfoot {
+  flex-shrink: 0;
+}

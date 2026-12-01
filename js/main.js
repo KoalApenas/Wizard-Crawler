@@ -93,6 +93,11 @@ function head() {
   let b = run?.room?.battle;
   topbar.innerHTML = `<div class="topbar"><div class="brand">WIZARD CRAWLER</div>${inRun ? `<div class="stats">${status('heart', `${b?.p.hp ?? run.hp}/${run.max} Vida`, 'life')}${status('coins', `${run.gold} ouro`, 'gold')}${status('map', `${run.path.length}/${run.map.length}`)}<span>${esc(run.mage)}</span></div>` : ''}<nav class="nav" aria-label="Menu">${inRun ? btn('Deck', 'deck', { icon: 'book', value: 'run' }) : ''}${btn('Grimório', 'catalog', { icon: 'book' })}${btn('Regras', 'help')}${btn('Configurações', 'settings', { icon: 'settings' })}${screen !== 'home' ? btn('Menu', 'home') : ''}</nav></div>`;
 }
+function cardDamageNote(card) {
+  return card.mago === 'Netuno' && (card.type === 'Ataque' || card.index === 122)
+    ? ' · +50% de dano'
+    : '';
+}
 function cardHTML(
   c,
   action = '',
@@ -129,10 +134,7 @@ function cardHTML(
         ? 'sparkles'
         : WIZARDS[d.mago].icon;
   const preview = b && action === 'play' && d.type === 'Ataque';
-  const damageNote =
-    !b && d.mago === 'Netuno' && (d.type === 'Ataque' || c.i === 122)
-      ? ' · +50% de dano'
-      : '';
+  const damageNote = b ? '' : cardDamageNote(d);
   const content = `<div class="cardtitle">
       <span>${esc(name)}</span>
       <span class="cardcost">${keywordSpan(co, d.custo === 'X' ? 'xcost' : 'energy')}</span>
@@ -146,8 +148,13 @@ function cardHTML(
     </div>`
         : ''
     }
-    <div class="carddesc">${keywordHTML(cardText(c))}</div>
-    <div class="cardfoot">${keywordHTML((footer || d.mago + special) + damageNote)}</div>`;
+    <div class="carddesc">
+      <div class="carddesc-viewport"><div class="carddesc-text">${keywordHTML(cardText(c))}</div></div>
+      <span class="carddesc-grip" data-marquee-grip role="slider" tabindex="-1"
+        aria-label="Posição da descrição" aria-orientation="vertical" aria-valuemin="0"
+        aria-valuemax="0" aria-valuenow="0" title="Arraste para ler a descrição">↕</span>
+    </div>
+    <div class="cardfoot">${keywordHTML(footer || d.mago + special)}${damageNote ? `<span class="card-bonus">${esc(damageNote)}</span>` : ''}</div>`;
   const inHand = action === 'play';
   const isOffer = ['treasure', 'buy'].includes(action);
   const marked =
@@ -186,7 +193,7 @@ function render() {
   updateCardPages();
 }
 function renderHome() {
-  app.innerHTML = `<section class="hero"><div class="sigil">${ic('book')}</div><div class="kicker">Roguelike deckbuilder / Edição 0.3.1</div><h1>WIZARD<br>CRAWLER</h1><div class="sub">O grimório das três escolas</div><p>Domine as artes arcanas. Escolha seu caminho.<br>Enfrente o Arquimago do Eclipse.</p><div class="actions">${run && !run.outcome ? btn('Continuar expedição', 'resume', { cls: 'primary', icon: 'arrow' }) : ''}${btn('Nova expedição', 'select', { cls: run && !run.outcome ? '' : 'primary' })}${btn('Consultar grimório', 'catalog', { icon: 'book' })}</div><div class="fine">${profile.unlocked}/3 escolas disponíveis · ${profile.wins} vitórias · ${profile.losses} derrotas</div></section>`;
+  app.innerHTML = `<section class="hero"><div class="sigil">${ic('book')}</div><div class="kicker">Roguelike deckbuilder / Edição 0.3.2</div><h1>WIZARD<br>CRAWLER</h1><div class="sub">O grimório das três escolas</div><p>Domine as artes arcanas. Escolha seu caminho.<br>Enfrente o Arquimago do Eclipse.</p><div class="actions">${run && !run.outcome ? btn('Continuar expedição', 'resume', { cls: 'primary', icon: 'arrow' }) : ''}${btn('Nova expedição', 'select', { cls: run && !run.outcome ? '' : 'primary' })}${btn('Consultar grimório', 'catalog', { icon: 'book' })}</div><div class="fine">${profile.unlocked}/3 escolas disponíveis · ${profile.wins} vitórias · ${profile.losses} derrotas</div></section>`;
 }
 function renderSelect() {
   let desc = [
@@ -431,7 +438,7 @@ function offerDetails(index) {
         : `${offer.price} ouro`
       : '';
   openModal(`<div class="sectionhead"><h3>${esc(card.nome)}</h3>${btn('Fechar', 'close')}</div>
-    <p class="muted">${keywordHTML(`${card.mago} · ${card.type} · ${card.raridade} · ${card.custo} Elixir`)}</p>
+    <p class="muted">${keywordHTML(`${card.mago} · ${card.type} · ${card.raridade} · ${card.custo} Elixir${cardDamageNote(card)}`)}</p>
     <p>${keywordHTML(cardText({ i: offer.i, level: 0 }))}</p>${price ? `<p>${esc(price)}</p>` : ''}`);
 }
 function renderOutcome() {
@@ -912,4 +919,5 @@ const handControls = installHandControls(app, {
 });
 systemMotion.addEventListener('change', syncMotionPreference);
 window.addEventListener('resize', updateCardPages);
+installCardMarquees(app, modal);
 render();

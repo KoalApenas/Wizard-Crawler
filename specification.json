@@ -1,7 +1,7 @@
 {
   "projeto": {
     "nome": "Wizard Crawler",
-    "versao": "0.3.1",
+    "versao": "0.3.2",
     "idioma": "pt-BR",
     "genero": "Roguelike deckbuilder 2D por turnos",
     "plataforma": "Web, navegador desktop e mobile",
