@@ -25,6 +25,10 @@
   pointer-events: auto;
 }
 
+.is-marquee .carddesc-text {
+  will-change: translate;
+}
+
 .carddesc-grip {
   display: none;
   position: absolute;

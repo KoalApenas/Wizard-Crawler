@@ -6,11 +6,22 @@ function installCardMarquees(app, dialog) {
   let frame = null;
   let previousTime = null;
   let scrub = null;
+  let hoverPointer = window.matchMedia('(any-hover: hover)').matches;
+
+  function trackPointer(event) {
+    hoverPointer = event.pointerType === 'mouse' || event.pointerType === 'pen';
+  }
 
   function move(state, position) {
     state.position = Math.max(0, Math.min(position, state.max));
-    state.viewport.scrollTop = state.position;
-    state.written = state.viewport.scrollTop;
+    // Keep native scrolling for input and apply the fractional remainder to the text.
+    const wholePixels = Math.floor(state.position);
+    if (state.written !== wholePixels) {
+      state.viewport.scrollTop = wholePixels;
+      state.written = state.viewport.scrollTop;
+    }
+    const remainder = state.written - state.position;
+    state.text.style.translate = remainder ? `0 ${remainder.toFixed(3)}px` : '';
     if (document.activeElement === state.grip) {
       state.grip.setAttribute('aria-valuenow', state.written);
     }
@@ -32,7 +43,7 @@ function installCardMarquees(app, dialog) {
         scrub?.state === state ||
         (dialog.open && !dialog.contains(state.viewport)) ||
         state.viewport.closest('.battle.is-dragging') ||
-        state.viewport.matches(':hover') ||
+        (hoverPointer && state.card.matches(':hover')) ||
         state.viewport.parentElement.contains(document.activeElement)
       )
         continue;
@@ -112,6 +123,7 @@ function installCardMarquees(app, dialog) {
         viewport,
         text,
         grip,
+        card: viewport.closest('.card'),
         max: 0,
         position: 0,
         written: 0,
@@ -150,7 +162,7 @@ function installCardMarquees(app, dialog) {
     (event) => {
       const state = cards.get(event.target);
       if (state && state.written !== state.viewport.scrollTop) {
-        state.position = state.written = state.viewport.scrollTop;
+        move(state, state.viewport.scrollTop);
         hold(state);
       }
     },
@@ -170,13 +182,16 @@ function installCardMarquees(app, dialog) {
           : event.deltaMode === 2
             ? state.viewport.clientHeight
             : 1;
-      move(state, state.viewport.scrollTop + event.deltaY * scale);
+      move(state, state.position + event.deltaY * scale);
       hold(state);
     },
     { passive: false }
   );
 
+  document.addEventListener('pointerover', trackPointer);
+
   document.addEventListener('pointerdown', (event) => {
+    trackPointer(event);
     const grip = event.target.closest?.('[data-marquee-grip]');
     const state = fromGrip(grip);
     if (!state?.max || scrub || event.button !== 0 || !event.isPrimary) return;
@@ -186,11 +201,12 @@ function installCardMarquees(app, dialog) {
       state,
       pointer: event.pointerId,
       startY: event.clientY,
-      start: state.viewport.scrollTop,
+      start: state.position,
     };
   });
 
   document.addEventListener('pointermove', (event) => {
+    trackPointer(event);
     if (scrub?.pointer !== event.pointerId) return;
     move(scrub.state, scrub.start + scrub.startY - event.clientY);
   });
@@ -225,7 +241,7 @@ function installCardMarquees(app, dialog) {
     (event) => {
       const state = fromGrip(event.target.closest?.('[data-marquee-grip]'));
       if (!state?.max) return;
-      const current = state.viewport.scrollTop;
+      const current = state.position;
       const positions = {
         ArrowUp: current - 16,
         ArrowDown: current + 16,
