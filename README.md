@@ -22,7 +22,7 @@ Jogue no [GitHub Pages](https://koalapenas.github.io/Wizard-Crawler/) ou abra `i
 
 ## Atualização 0.3.2
 
-- Descrições que excedem a área da carta rolam na vertical, alternando entre o início e o fim. Arraste a alça **↕** para ler no seu ritmo. A rolagem automática espera 800 ms após soltar. A alça também responde ao teclado e funciona no modo Reduzidas. A pausa foi inspirada no [scrubbing do marquee6k](https://github.com/SPACESODA/marquee6k#scrubbing).
+- Descrições que excedem a área da carta rolam na vertical enquanto o mouse está sobre ela e param quando ele sai. Arraste a alça **↕** para ler no seu ritmo. A rolagem automática espera 800 ms após soltar a alça e retoma se o mouse estiver sobre a carta. A alça também responde ao teclado e funciona no modo Reduzidas. A pausa foi inspirada no [scrubbing do marquee6k](https://github.com/SPACESODA/marquee6k#scrubbing).
 
 ## Atualização 0.3.1
 

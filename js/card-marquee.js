@@ -2,14 +2,28 @@ function installCardMarquees(app, dialog) {
   const delay = 800;
   const pixelsPerMillisecond = 0.008;
   const cards = new Map();
-  const overflowing = new Set();
   let frame = null;
   let previousTime = null;
   let scrub = null;
-  let hoverPointer = window.matchMedia('(any-hover: hover)').matches;
+  let hoveredCard = null;
+
+  function setHoveredCard(card) {
+    if (card === hoveredCard) return;
+    hoveredCard = card;
+    previousTime = null;
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    start();
+  }
 
   function trackPointer(event) {
-    hoverPointer = event.pointerType === 'mouse' || event.pointerType === 'pen';
+    const target =
+      event.type === 'pointerout' ? event.relatedTarget : event.target;
+    setHoveredCard(
+      event.pointerType === 'mouse'
+        ? (target?.closest?.('.card') ?? null)
+        : null
+    );
   }
 
   function move(state, position) {
@@ -27,9 +41,9 @@ function installCardMarquees(app, dialog) {
     }
   }
 
-  function animate(time) {
+  function animate(time, state) {
     frame = null;
-    if (reducedMotion() || !overflowing.size) {
+    if (!state.max || !state.card.matches(':hover') || reducedMotion()) {
       previousTime = null;
       return;
     }
@@ -37,17 +51,14 @@ function installCardMarquees(app, dialog) {
       previousTime === null ? 0 : Math.min(time - previousTime, 50);
     previousTime = time;
 
-    for (const state of overflowing) {
-      if (
-        time < state.resumeAt ||
-        scrub?.state === state ||
-        (dialog.open && !dialog.contains(state.viewport)) ||
-        state.viewport.closest('.battle.is-dragging') ||
-        (hoverPointer && state.card.matches(':hover')) ||
-        state.viewport.parentElement.contains(document.activeElement)
-      )
-        continue;
-
+    if (
+      time >= state.resumeAt &&
+      scrub?.state !== state &&
+      (!dialog.open || dialog.contains(state.viewport)) &&
+      !state.viewport.closest('.battle.is-dragging') &&
+      !state.viewport.contains(activeKeyword) &&
+      !state.viewport.parentElement.contains(document.activeElement)
+    ) {
       move(
         state,
         state.position + elapsed * pixelsPerMillisecond * state.direction
@@ -65,9 +76,10 @@ function installCardMarquees(app, dialog) {
   }
 
   function start() {
-    if (frame === null && overflowing.size && !reducedMotion()) {
-      frame = requestAnimationFrame(animate);
-    }
+    if (frame !== null || !hoveredCard || reducedMotion()) return;
+    const state = cards.get(hoveredCard.querySelector('.carddesc-viewport'));
+    if (state?.max)
+      frame = requestAnimationFrame((time) => animate(time, state));
   }
 
   function measure(state) {
@@ -77,14 +89,13 @@ function installCardMarquees(app, dialog) {
       : 0;
     viewport.parentElement.classList.toggle('is-marquee', state.max > 0);
     if (!state.max) {
-      overflowing.delete(state);
+      state.direction = 1;
+      state.resumeAt = 0;
       grip.tabIndex = -1;
       move(state, 0);
       return;
     }
 
-    if (!overflowing.has(state)) state.resumeAt = performance.now() + delay;
-    overflowing.add(state);
     grip.tabIndex = 0;
     grip.setAttribute('aria-valuemax', state.max);
     move(state, state.position);
@@ -111,8 +122,8 @@ function installCardMarquees(app, dialog) {
       if (viewports.has(viewport)) continue;
       sizes.unobserve(viewport);
       sizes.unobserve(state.text);
-      overflowing.delete(state);
       cards.delete(viewport);
+      if (state.card === hoveredCard) setHoveredCard(null);
       if (scrub?.state === state) scrub = null;
     }
     for (const viewport of viewports) {
@@ -189,6 +200,8 @@ function installCardMarquees(app, dialog) {
   );
 
   document.addEventListener('pointerover', trackPointer);
+  document.addEventListener('pointerout', trackPointer);
+  window.addEventListener('blur', () => setHoveredCard(null));
 
   document.addEventListener('pointerdown', (event) => {
     trackPointer(event);
@@ -215,6 +228,10 @@ function installCardMarquees(app, dialog) {
     if (scrub?.pointer !== event.pointerId) return;
     hold(scrub.state);
     scrub = null;
+    if (event.type === 'pointerup' && event.pointerType === 'mouse') {
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      setHoveredCard(target?.closest('.card') ?? null);
+    }
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     document.addEventListener(name, finishScrub);

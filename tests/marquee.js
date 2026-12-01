@@ -29,6 +29,7 @@ async function setCombatCards(page) {
   return {
     longCard: card(longId),
     long: card(longId).locator('.carddesc'),
+    shortCard: card(shortId),
     short: card(shortId).locator('.carddesc'),
   };
 }
@@ -50,7 +51,11 @@ function sampleVisiblePositions(description, frames) {
   }, frames);
 }
 
-test('Descrição longa rola suavemente e pausa sobre a carta; a curta fica parada', async t => {
+function speedBetween(first, last) {
+  return 1000 * (last.position - first.position) / (last.time - first.time);
+}
+
+test('Descrição longa rola suavemente só com o mouse na própria carta', async t => {
   const page = await (await startGame(t))({ viewport: compactCombat });
   const descriptions = await setCombatCards(page);
   const longText = descriptions.long.locator('.carddesc-text');
@@ -63,6 +68,13 @@ test('Descrição longa rola suavemente e pausa sobre a carta; a curta fica para
   assert.equal(await scrollPosition(shortViewport), 0);
   assert.match(await longText.innerText(), /36 de dano/);
 
+  await page.waitForTimeout(1050);
+  const [idle] = await sampleVisiblePositions(longViewport, 1);
+  assert.equal(idle.position, 0);
+
+  const artwork = descriptions.longCard.locator('.cardart');
+  await artwork.hover({ force: true });
+  assert(await descriptions.longCard.evaluate(card => card.matches(':hover')));
   await page.waitForFunction(
     el => el.scrollTop >= 2 && el.scrollTop < el.scrollHeight - el.clientHeight,
     long,
@@ -72,21 +84,29 @@ test('Descrição longa rola suavemente e pausa sobre a carta; a curta fica para
   const positions = await sampleVisiblePositions(longViewport, 35);
   const distinct = new Set(positions.map(({ position }) => Math.round(position * 100)));
   assert(distinct.size >= 16, 'Posições visíveis distintas em 35 quadros: ' + distinct.size);
-  const first = positions[0];
-  const last = positions.at(-1);
-  const speed = 1000 * (last.position - first.position) / (last.time - first.time);
+  const speed = speedBetween(positions[0], positions.at(-1));
   assert(speed >= 6 && speed <= 10, 'Velocidade observada em pixels por segundo: ' + speed);
 
-  for (const selector of ['.cardart', '.cardtitle > span:first-child']) {
-    await descriptions.longCard.locator(selector).hover({ force: true });
-    assert(await descriptions.longCard.evaluate(card => card.matches(':hover')));
-    const paused = await sampleVisiblePositions(longViewport, 22);
-    const offset = paused[0].position;
-    assert(paused.every(({ position }) => Math.abs(position - offset) < 0.03), selector);
-  }
-  const hoverScrollTop = await scrollPosition(longViewport);
+  await descriptions.longCard.locator('.cardtitle > span:first-child').hover({ force: true });
+  assert(await descriptions.longCard.evaluate(card => card.matches(':hover')), 'Ponteiro sobre o título.');
+  const onTitle = await sampleVisiblePositions(longViewport, 22);
+  const titleSpeed = speedBetween(onTitle[0], onTitle.at(-1));
+  assert(titleSpeed >= 6 && titleSpeed <= 10, 'Velocidade sobre o título: ' + titleSpeed);
+
   await page.mouse.move(8, 8);
-  await page.waitForFunction(({ el, top }) => el.scrollTop > top + 1, { el: long, top: hoverScrollTop });
+  const [left] = await sampleVisiblePositions(longViewport, 1);
+  await page.waitForTimeout(950);
+  const [outside] = await sampleVisiblePositions(longViewport, 1);
+  assert(Math.abs(outside.position - left.position) < 0.03);
+
+  await descriptions.shortCard.hover({ force: true });
+  const onOtherCard = await sampleVisiblePositions(longViewport, 22);
+  assert(onOtherCard.every(({ position }) => Math.abs(position - left.position) < 0.03));
+
+  await artwork.hover({ force: true });
+  const [returned] = await sampleVisiblePositions(longViewport, 1);
+  assert(returned.position >= left.position - 0.03 && returned.position < left.position + 1);
+  await page.waitForFunction(({ el, top }) => el.scrollTop > top + 1, { el: long, top: left.position });
 
   await page.waitForFunction(
     el => el.scrollTop >= el.scrollHeight - el.clientHeight - 1,
@@ -107,7 +127,7 @@ test('Descrição longa rola suavemente e pausa sobre a carta; a curta fica para
 
 test('Rolagem manual pausa o ciclo e movimento reduzido mantém acesso ao texto inteiro', async t => {
   const page = await (await startGame(t))({ viewport: compactCombat });
-  const { long } = await setCombatCards(page);
+  const { long, longCard } = await setCombatCards(page);
   const scrollArea = long.locator('.carddesc-viewport');
   const grip = long.locator('[data-marquee-grip]');
   await grip.waitFor();
@@ -122,13 +142,13 @@ test('Rolagem manual pausa o ciclo e movimento reduzido mantém acesso ao texto 
     before: beforeScrub,
   });
   await page.mouse.up();
+  assert(await longCard.evaluate(card => card.matches(':hover')));
   const released = await page.evaluate(() => performance.now());
   const paused = await scrollPosition(scrollArea);
   const [releasedSample] = await sampleVisiblePositions(scrollArea, 1);
   await page.waitForTimeout(500);
   const [pausedSample] = await sampleVisiblePositions(scrollArea, 1);
   assert(Math.abs(pausedSample.position - releasedSample.position) < 0.03);
-  await page.mouse.move(8, 8);
   const resumed = await page.waitForFunction(({ el, top }) => {
     return Math.abs(el.scrollTop - top) > 2 && performance.now();
   }, {
@@ -157,14 +177,17 @@ test('Rolagem manual pausa o ciclo e movimento reduzido mantém acesso ao texto 
   await page.waitForFunction(el => el.scrollTop >= 10, viewport);
   assert.equal(await page.evaluate(() => scrollY), 0);
   await grip.press('Home');
-  await page.waitForTimeout(1000);
-  assert.equal(await scrollPosition(scrollArea), 0);
+  await grip.evaluate(control => control.blur());
+  await longCard.locator('.cardart').hover({ force: true });
+  await page.waitForTimeout(1050);
+  const [reducedHover] = await sampleVisiblePositions(scrollArea, 1);
+  assert.equal(reducedHover.position, 0);
   assert.deepEqual(await page.evaluate(() => {
     return [run.room.battle.energy, run.room.battle.hand.length];
   }), [3, 2]);
 });
 
-test('Ofertas compactas mostram e rolam uma descrição longa em celular', async t => {
+test('Ofertas compactas no celular rolam por toque sem iniciar movimento automático', async t => {
   const page = await (await startGame(t))({ ...mobile, viewport: compactOffers });
   await page.evaluate(() => {
     profile.motionMode = 'full';
@@ -184,13 +207,12 @@ test('Ofertas compactas mostram e rolam uma descrição longa em celular', async
   await description.waitFor({ state: 'visible' });
   const scrollArea = description.locator('.carddesc-viewport');
   const viewport = await scrollArea.elementHandle();
-  await page.waitForFunction(el => el.closest('.carddesc').classList.contains('is-marquee') && el.scrollTop > 0, viewport);
+  await page.waitForFunction(el => el.closest('.carddesc').classList.contains('is-marquee'), viewport);
   assert.match(await description.locator('.carddesc-text').innerText(), /arredondada para cima, e compre 1 carta/);
+  await page.waitForTimeout(1050);
+  const [idle] = await sampleVisiblePositions(scrollArea, 1);
+  assert.equal(idle.position, 0);
 
-  await page.evaluate(() => {
-    profile.motionMode = 'reduced';
-    render();
-  });
   const grip = description.locator('[data-marquee-grip]');
   await grip.waitFor();
   const point = await centerOf(grip);
@@ -206,6 +228,10 @@ test('Ofertas compactas mostram e rolam uma descrição longa em celular', async
     });
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  assert(await scrollPosition(scrollArea) > 0);
+  const [manuallyPositioned] = await sampleVisiblePositions(scrollArea, 1);
+  assert(manuallyPositioned.position > 0);
+  await page.waitForTimeout(1050);
+  const [afterTouch] = await sampleVisiblePositions(scrollArea, 1);
+  assert(Math.abs(afterTouch.position - manuallyPositioned.position) < 0.03);
   assert.equal(await page.evaluate(() => run.gold), 200);
 });
