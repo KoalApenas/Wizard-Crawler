@@ -9,7 +9,8 @@ foi 50, 40 e 51 para Tesla, Hefesto e Netuno, respectivamente.
 npm run test:browser
 26 testes no Chromium. A suíte verifica ataques das três escolas, Brasa Viva,
 brilho no alvo, dano parcial e bloqueio total. O posicionamento dos dois
-lados foi conferido com um e três inimigos em quatro tamanhos de tela.
+lados foi conferido com um e três inimigos em cinco tamanhos de tela,
+inclusive após mudanças de estado que alteram a altura dos quadros.
 Os testes também cobrem a rolagem da descrição ao passar o mouse,
 movimento reduzido, prévia de dano, glossário, áudio, loja, tesouro,
 arraste de cartas e retomada da partida.

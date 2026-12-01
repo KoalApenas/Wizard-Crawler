@@ -167,8 +167,11 @@ function cardHTML(
     ${inHand || isOffer ? `<div class="card-face">${content}</div>` : content}
   </${tag}>`;
 }
+let arenaInsetObserver = null;
 function render() {
   handControls.reset();
+  arenaInsetObserver?.disconnect();
+  arenaInsetObserver = null;
   stopArenaMotion();
   hideKeyword();
   syncMotionPreference();
@@ -260,6 +263,23 @@ function entityContent(b, entity, intent, icon) {
     <div class="lifeBar"><div style="width:${(entity.hp / entity.max) * 100}%"></div></div>
     <small>${entity.hp}/${entity.max} Vida</small>
     <div class="statuses">${statusHTML(entity, b)}</div>`;
+}
+
+function observeArenaInsets(arena) {
+  const player = arena.querySelector('.player');
+  const enemy = arena.querySelector('.enemy:last-of-type') ?? player;
+  // Measure the boxes, not animated portraits. Moving the panels inside their
+  // reserved side space keeps their widths and text wrapping stable.
+  const sizes = new ResizeObserver(() => {
+    const height = arena.clientHeight;
+    const start = (height - player.offsetHeight) / 2;
+    const end = (height - enemy.offsetHeight) / 2;
+    arena.style.setProperty('--player-inset', start + 'px');
+    arena.style.setProperty('--enemy-inset', end + 'px');
+  });
+  for (const box of [arena, player, enemy])
+    sizes.observe(box, { box: 'border-box' });
+  return sizes;
 }
 
 function renderBattle() {
@@ -355,6 +375,7 @@ function renderBattle() {
       app.querySelector('[data-action="end"]');
     (replacement || fallback)?.focus({ preventScroll: true });
   }
+  arenaInsetObserver = observeArenaInsets(app.querySelector('.arena'));
   startArenaMotion(app.querySelector('#arenaCanvas'), WIZARDS[run.mage].color);
   refreshDamagePreviews();
 }

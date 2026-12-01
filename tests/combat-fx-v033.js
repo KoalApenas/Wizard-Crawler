@@ -142,36 +142,72 @@ test('Movimento reduzido preserva Chama e dano com os efeitos adicionais desliga
   assert.deepEqual(await page.evaluate(() => [...observedEffects]), []);
 });
 
-test('Arena ancora o mago e o último inimigo nas extremidades com um ou três alvos', async t => {
+test('Quadros das pontas mantêm recuos simétricos quando a arena e os estados mudam', async t => {
   const openPage = await startGame(t);
   const page = await openPage(desktop);
-  const viewports = [desktop.viewport, mobileViewport, { width: 320, height: 568 }, { width: 667, height: 375 }];
-  for (const viewport of viewports) {
-    await page.setViewportSize(viewport);
-    for (const enemies of [1, 3]) {
-      await createBattleScene(page, { enemies, motion: 'reduced' });
-      const arena = page.locator('.arena');
-      const { bounds, fighters } = await arena.evaluate(el => {
-        const rect = item => item.getBoundingClientRect().toJSON();
-        return { bounds: rect(el), fighters: [...el.querySelectorAll('.entity')].map(rect) };
-      });
-      const caseName = viewport.width + 'x' + viewport.height + ', ' + enemies + ' inimigos';
-      const [player, ...opponents] = fighters;
-      assert.equal(opponents.length, enemies, caseName);
-      const maxInset = Math.max(18, bounds.width * 0.08);
-      assert(player.left - bounds.left <= maxInset, caseName);
-      assert(bounds.right - opponents.at(-1).right <= maxInset, caseName);
-      const gaps = fighters.slice(1).map((fighter, index) => fighter.left - fighters[index].right);
-      assert(gaps.every(gap => gap >= -0.5), caseName);
-      assert(fighters.every(fighter =>
-        fighter.width > 0 && fighter.height > 0 &&
-        fighter.left >= bounds.left - 1 && fighter.right <= bounds.right + 1 &&
-        fighter.top >= bounds.top - 1 && fighter.bottom <= bounds.bottom + 1
-      ), caseName);
-      if (viewport.width >= 900 && gaps.length > 1) {
-        assert(gaps[0] > Math.max(...gaps.slice(1)), caseName);
-      }
-      assert.deepEqual(await page.evaluate(() => [scrollX, scrollY]), [0, 0], caseName);
+  const reference = { width: 1920, height: 949 };
+  const arena = page.locator('.arena');
+
+  async function checkInsets(viewport, enemies, context) {
+    const { bounds, fighters } = await arena.evaluate(async el => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const rect = item => item.getBoundingClientRect().toJSON();
+      return { bounds: rect(el), fighters: [...el.querySelectorAll('.entity')].map(rect) };
+    });
+    const caseName = viewport.width + 'x' + viewport.height + ', ' + enemies + ' inimigos, ' + context;
+    const [player, ...opponents] = fighters;
+    assert.equal(opponents.length, enemies, caseName);
+    const last = opponents.at(-1);
+    const edgePanels = [
+      { rect: player, side: player.left - bounds.left, name: 'mago' },
+      { rect: last, side: bounds.right - last.right, name: 'último inimigo' },
+    ];
+    for (const { rect, side, name } of edgePanels) {
+      const top = rect.top - bounds.top;
+      const bottom = bounds.bottom - rect.bottom;
+      const detail = caseName + ', ' + name + ' (lateral ' + side + ', superior ' + top + ', inferior ' + bottom + ')';
+      assert(Math.abs(top - bottom) <= 1, detail);
+      assert(Math.abs(side - top) <= 1 && Math.abs(side - bottom) <= 1, detail);
+    }
+    const gaps = fighters.slice(1).map((fighter, index) => fighter.left - fighters[index].right);
+    assert(gaps.every(gap => gap >= -0.5), caseName);
+    assert(fighters.every(fighter =>
+      fighter.width > 0 && fighter.height > 0 &&
+      fighter.left >= bounds.left - 1 && fighter.right <= bounds.right + 1 &&
+      fighter.top >= bounds.top - 1 && fighter.bottom <= bounds.bottom + 1
+    ), caseName);
+    if (viewport.width >= 900 && gaps.length > 1) {
+      assert(gaps[0] > Math.max(...gaps.slice(1)), caseName);
+    }
+    assert.deepEqual(await page.evaluate(() => [scrollX, scrollY]), [0, 0], caseName);
+  }
+
+  for (const enemies of [1, 3]) {
+    await page.setViewportSize(reference);
+    await createBattleScene(page, { school: 'Netuno', card: 84, enemies, motion: 'reduced' });
+    await checkInsets(reference, enemies, 'antes da Barreira');
+    const mage = arena.locator('.player');
+    const last = arena.locator('.enemy').last();
+    await dragCard(page, page.locator('.hand .card:not([hidden])'), mage);
+    await page.waitForFunction(() => !locked);
+    assert.match(await mage.locator('.statuses').innerText(), /Barreira 6/);
+    assert.equal((await last.locator('.statuses').innerText()).trim(), '');
+    await checkInsets(reference, enemies, 'Netuno com Barreira e último inimigo sem estado');
+
+    await page.evaluate(() => {
+      const battle = run.room.battle;
+      battle.p.barrier = 12;
+      battle.p.thorns = 3;
+      Object.assign(battle.enemies.at(-1), { flame: 4, weak: 2, vulnerable: 3 });
+      patchCombat(combatSnapshot(battle));
+    });
+    assert.match(await mage.locator('.statuses').innerText(), /Espinhos 3/);
+    assert.match(await last.locator('.statuses').innerText(), /Chama 4/);
+    await checkInsets(reference, enemies, 'estados alterados durante o combate');
+
+    for (const viewport of [mobileViewport, { width: 320, height: 568 }, { width: 667, height: 375 }, desktop.viewport, reference]) {
+      await page.setViewportSize(viewport);
+      await checkInsets(viewport, enemies, 'depois de redimensionar');
     }
   }
 });

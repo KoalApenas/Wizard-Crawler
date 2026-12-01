@@ -333,8 +333,10 @@ body {
 }
 
 .battle .arena {
+  --arena-padding-block: clamp(4px, 1.5dvh, 13px);
+  --arena-edge-room: clamp(12px, 8vmin, 72px);
   min-height: 0;
-  padding: clamp(4px, 1.5dvh, 13px) clamp(4px, 1.2vw, 14px);
+  padding: var(--arena-padding-block) var(--arena-edge-room);
   gap: clamp(4px, 1.35vw, 18px);
   align-items: center;
   overflow: clip;
@@ -342,6 +344,11 @@ body {
 
 .battle .arena > .player {
   margin-inline-end: auto;
+  inset-inline-start: calc(var(--player-inset, var(--arena-edge-room)) - var(--arena-edge-room));
+}
+
+.battle .arena > .enemy {
+  inset-inline-end: calc(var(--enemy-inset, var(--arena-edge-room)) - var(--arena-edge-room));
 }
 
 .battle .arena > .player + .enemy {
@@ -350,9 +357,10 @@ body {
 
 .battle .arena .entity {
   min-inline-size: 0;
-  min-block-size: 0;
+  /* A tall, narrow arena can give the panels more height while keeping room for their names. */
+  min-block-size: max(0px, calc(100% - 2 * (var(--arena-edge-room) - var(--arena-padding-block))));
   max-block-size: 100%;
-  justify-content: flex-start;
+  justify-content: safe center;
   gap: clamp(2px, 0.6dvh, 6px);
   padding: clamp(3px, 1.05dvh, 9px) clamp(3px, 0.8vw, 9px);
   line-height: 1.15;
@@ -901,7 +909,7 @@ body {
   }
 
   .battle .arena {
-    padding-block: 3px;
+    --arena-padding-block: 3px;
   }
 
   .battle .arena .entity {
