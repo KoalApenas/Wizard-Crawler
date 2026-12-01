@@ -1,6 +1,6 @@
 function installCardMarquees(app, dialog) {
   const delay = 800;
-  const pixelsPerMillisecond = 0.024;
+  const pixelsPerMillisecond = 0.008;
   const cards = new Map();
   const overflowing = new Set();
   let frame = null;
